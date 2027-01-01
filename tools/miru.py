@@ -31,8 +31,8 @@ with sync_playwright() as pw:
     go('&demo=final'); p.wait_for_timeout(4700); shot('07b_final_kami')
     open(os.path.join(out, 'kekka_image.txt'), 'w').write(p.evaluate('window.__taikai.image()'))
     go(''); p.click('[data-solo]'); p.wait_for_timeout(200); shot('08_solo', True)
-    # 3つのゲームを 開いて 撮る
-    for i, g in enumerate(['joya', 'tako', 'mochi']):
+    # 4つのゲームを 開いて 撮る
+    for i, g in enumerate(['joya', 'tako', 'mochi', 'karuta']):
         go(''); p.click('[data-solo]'); p.click(f'[data-g="{g}"]'); p.wait_for_timeout(2500); shot(f'1{i}_{g}_start')
         p.click('#izg .izg-go'); p.wait_for_timeout(1500)
         for n in range(6):

@@ -44,24 +44,25 @@
     var moon = new T.Mesh(new T.SphereGeometry(3.6, 30, 22), new T.MeshBasicMaterial({ map: G.tex(256, 128, function (g) { g.fillStyle = '#ffe9a6'; g.fillRect(0, 0, 256, 128); g.fillStyle = 'rgba(214,170,90,.45)'; for (var i = 0; i < 30; i++) { g.beginPath(); g.ellipse(R() * 256, 14 + R() * 100, 4 + R() * 13, 3 + R() * 9, 0, 0, 6.3); g.fill(); } }) })); moon.position.set(-13, 25, -13); sc.add(moon);
     S.onResize = function () { cam(0); }; blank();
   }
-  function blank() { st = { n: 0, L: [], x: 0, z: 0, r: 1, phase: 'idle', t: 0, combo: 0, best: 0, perf: 0, jig: 9, ringT: 9, plus: 0 }; for (var i = 0; i < MAXN; i++) hide(o.tower, i); o.bitL = []; for (i = 0; i < 24; i++) hide(o.bits, i); o.bits.instanceMatrix.needsUpdate = true; o.mikan.visible = false; o.zoom = 1; o.cy = 0; put(0, 0, 1.12); put(0, 0, 1); st.r = 1; st.n = 0; fresh(); cam(0); }
+  function blank() { st = { n: 0, L: [], x: 0, z: 0, r: 1, phase: 'idle', t: 0, combo: 0, best: 0, perf: 0, jig: 99, ringT: 9, plus: 0 }; for (var i = 0; i < MAXN; i++) hide(o.tower, i); o.bitL = []; for (i = 0; i < 24; i++) hide(o.bits, i); o.bits.instanceMatrix.needsUpdate = true; o.mikan.visible = false; o.zoom = 1; o.cy = 0; put(0, 0, 1.12); put(0, 0, 1); st.r = 1; st.n = 0; fresh(); cam(0); }
   function hide(m, i) { M.makeScale(0, 0, 0); m.setMatrixAt(i, M); }
   function put(x, z, r) { var i = st.L.length; if (i >= MAXN) return; st.L.push({ x: x, z: z, r: r, y: -0.23 + i * H }); o.tower.setColorAt(i, new S.T.Color(i > 1 && (i - 1) % 10 === 0 ? '#ffd76a' : i % 5 === 4 ? '#ffb9c6' : i % 5 === 1 && i > 2 ? '#d3ecb4' : '#fffaf4')); o.tower.instanceColor.needsUpdate = true; }   // 紅・草もち・10段ごとに 金のおもち
   function top() { return st.L[st.L.length - 1]; }
-  function fresh() { var i = st.n, t = top(); st.axis = i % 2; st.dir = i % 4 < 2 ? 1 : -1; st.per = Math.max(1.02, 2.7 - i * 0.052 + (i > 32 ? (i - 32) * 0.03 : 0)); st.t = 0; st.x = t.x; st.z = t.z; st.y = t.y + H + 0.5; st.phase = 'move'; move(); }
-  function move() { var t = top(), u = (st.t / st.per + 0.0) % 1, w = u < 0.5 ? 1 - u * 4 : u * 4 - 3, s = st.dir * w * RANGE; if (st.axis) { st.x = t.x; st.z = t.z + s; } else { st.x = t.x + s; st.z = t.z; } }
+  function fresh() { var i = st.n, t = top(); st.axis = i % 2; st.dir = i % 4 < 2 ? 1 : -1; st.per = Math.max(1.02, 2.7 - i * 0.052 + (i > 32 ? (i - 32) * 0.03 : 0)) + Math.max(0, 5 - i) * 0.2; st.t = i < 4 ? -0.5 + i * 0.1 : 0;   /* さいしょの 5つは ゆっくり。はしで 一拍 まってから 動きだす(2027-01-02 ノブさん) */ st.x = t.x; st.z = t.z; st.y = t.y + H + 0.5; st.phase = 'move'; move(); }
+  function move() { var t = top(), u = (Math.max(0, st.t) / st.per) % 1, w = u < 0.5 ? 1 - u * 4 : u * 4 - 3, s = st.dir * w * RANGE; if (st.axis) { st.x = t.x; st.z = t.z + s; } else { st.x = t.x + s; st.z = t.z; } }
   function bit(x, y, z, vx, vz, r) { if (o.bitL.length >= 24) o.bitL.shift(); o.bitL.push({ x: x, y: y, z: z, vx: vx, vy: 1.6 + Math.random() * 1.6, vz: vz, r: r, t: 0 }); }
 
-  function drop(k) { st.phase = 'fall'; st.vy = 0; st.seen = true; }
+  function drop(k) { k.oto('furi'); k.buzz(6); st.phase = 'fall'; st.vy = 0; st.seen = true; }
   function land(k) {
     var t = top(), dx = st.x - t.x, dz = st.z - t.z, d = Math.abs(dx) + Math.abs(dz), r = st.r - d / 2, y = t.y + H, i;
     if (r < SMALL || d >= st.r * 1.7) { st.phase = 'miss'; st.t = 0; st.vx = Math.sign(dx) * 1.6; st.vz = Math.sign(dz) * 1.6; st.vy = 1.5; k.shake(1.2); k.fx(0.5, 0.3, 'おっとっと!', '#ffb0a0', 1); return; }
-    st.n++; st.jig = 0;
+    st.n++; st.jig = 0; var sp = S.proj({ x: st.x, y: y + 0.1, z: st.z }, k), sx0 = sp[0] / k.W, sy0 = sp[1] / k.H;
+    k.spark(sx0, sy0 + 0.02, 8, { kind: 'dot', colors: ['#ffffff', '#fff2dc'], speed: 170, size: 5, life: 0.45, grav: 120 });   // 粉が ぱふっ
     if (d < PERFECT) {
-      st.combo++; st.perf++; st.best = Math.max(st.best, st.combo); r = st.r; var p = 5 * Math.min(4, st.combo); k.add(10 + p); if (st.combo % 3 === 0 && r < 1) { r = Math.min(1, r + 0.16); k.fx(0.5, 0.46, 'おもちが ふくらんだ!', '#ffd0dc'); }
+      st.combo++; st.perf++; st.best = Math.max(st.best, st.combo); r = st.r; k.oto('mochi', st.combo); k.stop(0.05); k.buzz(st.combo >= 3 ? [20, 20, 40] : 22); k.shake(0.25); k.ripple(sx0, sy0, '255,224,120', 1.6 + Math.min(1.4, st.combo * 0.2)); k.spark(sx0, sy0, 10 + Math.min(16, st.combo * 3), { speed: 250 + st.combo * 14, size: 7 }); var p = 5 * Math.min(4, st.combo); k.add(10 + p); if (st.combo % 3 === 0 && r < 1) { r = Math.min(1, r + 0.16); k.fx(0.5, 0.46, 'おもちが ふくらんだ!', '#ffd0dc'); }
       put(t.x, t.z, r); k.fx(0.5, 0.36, 'ぴったり!' + (st.combo > 1 ? ' ×' + st.combo : ''), '#ffe05a', 1); k.fx(0.5, 0.42, '+' + (10 + p), '#ffffff'); st.ringT = 0; o.ring.position.set(t.x, y + 0.08, t.z); o.ringR = r; if (st.combo >= 3) k.flash('255,220,110', 0.7);
     } else {
-      st.combo = 0; k.add(10); put(t.x + dx / 2, t.z + dz / 2, r); k.fx(0.5, 0.42, '+10', '#ffe9b0');
+      st.combo = 0; k.oto('mochi', 0); k.buzz(12); k.add(10); put(t.x + dx / 2, t.z + dz / 2, r); k.fx(0.5, 0.42, '+10', '#ffe9b0');
       for (i = 0; i < Math.min(6, 2 + Math.round(d * 5)); i++) { var a = (Math.random() - 0.5) * 1.6, sx = st.axis ? Math.sin(a) : Math.sign(dx) * Math.cos(a), sz = st.axis ? Math.sign(dz) * Math.cos(a) : Math.sin(a); bit(t.x + dx / 2 + sx * st.r * 0.95, y + 0.2, t.z + dz / 2 + sz * st.r * 0.95, sx * (1.2 + Math.random()), sz * (1.2 + Math.random()), Math.min(0.24, 0.07 + d * 0.2) * (0.7 + Math.random() * 0.6)); }
     }
     st.r = r; k.combo('🍡 ' + st.n + '段'); PLACE.forEach(function (q) { if (q[0] === st.n) { k.fx(0.5, 0.24, q[1], '#bfe6ff', 1); k.flash('160,210,255', 1); } });
@@ -78,7 +79,7 @@
     S.sky(SKY[i][1], SKY[i + 1][1], Math.max(0, Math.min(1, (h - SKY[i][0]) / (SKY[i + 1][0] - SKY[i][0])))); o.stars.material.opacity = Math.max(0, Math.min(1, (h - 36) / 14)) + (h < 14 ? 0.35 * (1 - h / 14) : 0);
   }
   function pose(dt) {
-    st.jig += dt; st.ringT += dt; var i, L = st.L, n = L.length, w = Math.exp(-st.jig * 5) * Math.sin(st.jig * 24);
+    st.jig += dt; st.ringT += dt; var i, L = st.L, n = L.length, w = Math.exp(-st.jig * 4.6) * Math.cos(st.jig * 22) * 1.35;
     for (i = Math.max(0, n - 26); i < n; i++) { var q = L[i], e = w * 0.2 * Math.max(0, 1 - (n - 1 - i) / 9); M.makeScale(q.r * (1 + e), 1 - e * 1.3, q.r * (1 + e)); M.setPosition(q.x + w * 0.012 * (i % 2 ? 1 : -1), q.y, q.z); o.tower.setMatrixAt(i, M); }   // 上のほうだけ ぷるんと ゆれる(下は もう 動かない)
     if (n < 28) for (; i < n; i++); o.tower.count = n; o.tower.instanceMatrix.needsUpdate = true;
     o.now.visible = st.phase === 'move' || st.phase === 'fall' || st.phase === 'miss'; o.now.position.set(st.x, st.y, st.z); o.now.scale.set(st.r, st.phase === 'fall' ? 1.12 : 1, st.r); if (st.phase !== 'miss') o.now.rotation.set(0, 0, 0);
@@ -90,7 +91,7 @@
   window.IZGAME.register({
     id: 'mochi', title: '🍡 鏡もちタワー', sec: SEC,
     maxScore: function () { return 9999; },
-    intro: function () { return '<p>動く おもちを <b>タップで 落として</b> 積み上げよう!</p><p>ずれた分だけ おもちが 小さくなります。<br><b style="color:#ffe05a">ぴったり</b> は おまけ点。3回つづくと 大きくもどる!<br>外したら おしまい。</p>'; },
+    intro: function () { return '<p>動く おもちを<br><b>タップで 落として</b> 積み上げよう!</p><p>ずれた分だけ 小さくなります。<br><b class="k">ぴったり</b> は おまけ点。<br>3回つづくと 大きくもどる!<br>外したら おしまい。</p>'; },
     init: function (k) { build(k); pose(0); },
     resize: function (k) { if (S) S.resize(k); },
     start: function (k) { o.h = 0; blank(); st.play = 1; pose(0); k.combo('🍡 0段'); if (window.__izgDebug) window.__izgDebug.mochi = st; },
@@ -105,8 +106,9 @@
     },
     draw: function (k, g, W, H2) {
       g.clearRect(-20, -20, W + 40, H2 + 40); if (!S) return; S.render();
-      if (k.phase === 'play' && st.n < 2 && st.phase === 'move') { g.textAlign = 'center'; g.font = 'bold 19px sans-serif'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText('👆 重なったら タップ!', W / 2, H2 * 0.885); g.fillStyle = '#fff'; g.fillText('👆 重なったら タップ!', W / 2, H2 * 0.885); }
+      if (k.phase === 'play' && st.n < 2 && st.phase === 'move') { k.moji(g, '👆 重なったら タップ!', W / 2, H2 * 0.875 + Math.sin(k.t * 7) * 3, Math.min(23, W * 0.058), '#ffffff', 'rgba(60,20,16,.92)', 6); }
     },
+    idle: function (k, dt) { pose(dt); cam(dt); },
     pointer: function (k, p, type) { if (type === 'down' && k.phase === 'play' && st.phase === 'move' && st.t > 0.12) drop(k); },
     key: function (k, key) { if ((key === ' ' || key === 'Enter') && st.phase === 'move' && st.t > 0.12) drop(k); },
     stop: function () { if (S) S.stop(); S = o = null; },

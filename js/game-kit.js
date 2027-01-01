@@ -75,7 +75,7 @@
     '#izg .izg-top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:calc(7px + env(safe-area-inset-top,0px)) 12px 7px;font-size:15px;gap:8px;background:linear-gradient(#a92419,#8c1b12);border-bottom:3px solid #f3b73b;box-shadow:0 3px 10px rgba(0,0,0,.35)}',
     '#izg .izg-top b{font-size:26px;line-height:1;font-weight:400;font-variant-numeric:tabular-nums;display:inline-block;color:#fff}',
     '#izg .izg-top b.pon{animation:izgpon .26s cubic-bezier(.2,1.6,.4,1)}@keyframes izgpon{0%{transform:scale(1)}35%{transform:scale(1.34);color:#ffe27a}100%{transform:scale(1)}}',
-    '#izg .izg-top>span{white-space:nowrap}#izg .izg-top .izg-u{font-size:13px;margin-left:2px}#izg .izg-top .izg-combo{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;font-size:17px}',
+    '#izg .izg-top>span{white-space:nowrap}#izg .izg-top .izg-u{font-size:13px;margin-left:2px}#izg .izg-top .izg-combo{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;font-size:17px}',
     '#izg .izg-combo{color:#ffe08a;min-width:4em}',
     '#izg canvas{flex:1;width:100%;min-height:0;display:block}',
     '#izg .izg-panel{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,370px);max-height:calc(100% - 24px);overflow:auto;background:#fffaf0;color:#3d2b22;border:4px solid #d8392b;border-radius:26px;padding:18px 16px;text-align:center;box-shadow:0 0 0 4px #f3b73b,0 14px 40px rgba(0,0,0,.45);animation:izgin .34s cubic-bezier(.2,1.4,.4,1)}',
@@ -123,7 +123,7 @@
       rng: rng, hash: hash, EMOJI_FONT: EMOJI_FONT,
       add: function (n) { k.score += n; snd('add', n); },   // 点数を足す(マイナスもOK)。途中は 0より下にもなる(0点のときに −10 を取っても 減らないのは 不公平だった 11-22)。おしまいの点は 0より下にはしない
       combo: function (s) { var c = root && root.querySelector('.izg-combo'); if (c) c.textContent = s || ''; },   // 上のまん中の文字(「🔥 5れんぞく」など)
-      fx: function (x, y, s, color, big) { k._fx.push({ x: x, y: y, s: s, c: color || '#ffe08a', a: big ? 1.6 : 1.1, t: 0, big: big || 0 }); if (k._fx.length > 9) k._fx.shift(); },   // 点数の文字が ふわっと出る(x,y は 0〜1)
+      fx: function (x, y, s, color, big) { k._fx.forEach(function (f) { if (f.t > 0.1 && Math.abs(f.x - x) < 0.22 && Math.abs(f.y - y) < 0.09) f.a = Math.min(f.a, 0.16); }); k._fx.push({ x: x, y: y, s: s, c: color || '#ffe08a', a: big ? 1.6 : 1.1, t: 0, big: big || 0 }); if (k._fx.length > 9) k._fx.shift(); },   // 点数の文字が ふわっと出る(x,y は 0〜1)
       flash: function (color, power) { k._flash = { c: color || '220,40,30', a: power || 1 }; },   // 画面が光る(色は 'r,g,b')
       shake: function (power) { k._shake = Math.max(k._shake, power || 1); snd('shake', power || 1); },   // 画面がゆれる
       oto: oto, moji: moji, FONT: FONT,
@@ -232,7 +232,7 @@
     }); g.globalAlpha = 1;
     kit._fx.forEach(function (f) {
       var sz = f.big === 2 ? 50 : f.big ? 35 : 25, pop = f.t < 0.09 ? 0.45 + f.t / 0.09 * 0.85 : f.t < 0.2 ? 1.3 - (f.t - 0.09) / 0.11 * 0.3 : 1; g.globalAlpha = Math.max(0, Math.min(1, f.a * 1.6)); g.font = sz + 'px ' + FONT;
-      var wd = g.measureText(f.s).width; if (wd > W - 24) { sz *= (W - 24) / wd; wd = W - 24; } var hw = wd / 2 + 8, x = Math.max(hw, Math.min(W - hw, f.x * W));
+      var wd = g.measureText(f.s).width; if (wd > W - 24) { sz *= (W - 24) / wd; wd = W - 24; } var hw = wd * 0.57 + 14, x = Math.max(hw, Math.min(W - hw, f.x * W));
       g.save(); g.translate(x, f.y * H); g.scale(pop, pop); moji(g, f.s, 0, 0, sz, f.c, 'rgba(70,20,16,.92)', f.big ? 9 : 6.5); g.restore(); g.globalAlpha = 1;
     });
     if (kit.phase === 'play' && kit.yoi > 0) {
@@ -249,7 +249,7 @@
     opts = o || {};
     D = def(opts.game, opts.any) || today(opts.game) || null;
     if (!D) return;
-    root = el('div', null, '<div class="izg-top"><span>' + (D.icon || '🎮') + ' <b id="izgScore">0</b><span class="izg-u">' + (D.unit || '点') + '</span></span><span class="izg-combo"></span><span' + (D.noTimer ? ' style="visibility:hidden"' : '') + '>残り <b id="izgTime">' + (D.sec || 30) + '</b>秒</span></div><canvas></canvas><div class="izg-wait">じゅんび中…</div>');
+    root = el('div', null, '<div class="izg-top"><span>' + (D.icon || '🎮') + ' <b id="izgScore">0</b><span class="izg-u">' + (D.unit || '点') + '</span></span><span class="izg-combo"></span><span' + (D.noTimer ? ' style="display:none"' : '') + '>残り <b id="izgTime">' + (D.sec || 30) + '</b>秒</span></div><canvas></canvas><div class="izg-wait">じゅんび中…</div>');
     root.id = 'izg';
     var x = el('button', 'izg-x', '✕ やめる'); x.onclick = function () { if (kit && kit.phase === 'play') finish(true); else close(); }; root.appendChild(x);
     document.body.appendChild(root);

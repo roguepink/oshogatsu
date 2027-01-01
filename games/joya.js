@@ -7,15 +7,15 @@
    ===================================================================== */
 (function () {
   'use strict';
-  var N = 12, SEC = 75, HIT = 0.13;   // HIT: 押してから 木が 鐘に当たるまで(秒)
+  var N = 12, SEC = 90, HIT = 0.085;   // HIT: 押してから 木が 鐘に当たるまで(秒)
   var BON = ['ねむい', '食べすぎ', 'あと5分だけ', '夜ふかし', '買いすぎ', '三日ぼうず', 'おかわり', 'やきもち', '言いわけ', 'めんどくさい', 'スマホ見すぎ', 'もう一杯'];
   var A = 1.0, DX = Math.cos(A), DZ = Math.sin(A), BY = 2.45;   // 木が来る方向と、鐘の高さ
   var st = null, S = null, o = null;
 
   function plan(seed) {
     var r = window.IZGAME._rngOf('joya:' + seed), L = [];
-    for (var i = 0; i < N; i++) { var p = i / (N - 1); L.push({ dur: 1.75 - p * 0.75 + (r() - 0.5) * 0.45, trick: i > 3 && r() < 0.45 ? 0.35 + r() * 0.3 : 0 }); }
-    return L;
+    for (var i = 0; i < N; i++) { var p = i / (N - 1); L.push({ dur: (1.75 - p * 0.75 + (r() - 0.5) * 0.45) * (i === 0 ? 1.45 : i === 1 ? 1.22 : i === 2 ? 1.08 : 1), trick: i > 3 && r() < 0.45 ? 0.35 + r() * 0.3 : 0 }); }
+    return L;   // さいしょの3回は ゆっくり(2027-01-02 ノブさん「一番最初の進み方が 少し早すぎる」)
   }
   function point(err) { err = Math.abs(err); return err < 0.034 ? 9 : err < 0.056 ? 8 : err < 0.082 ? 7 : err < 0.115 ? 5 : err < 0.16 ? 3 : err < 0.22 ? 1 : 0; }
 
@@ -84,7 +84,7 @@
     return u <= 1 ? 1 + v * 2.5 : Math.max(0, 1 - (u - 1) * st.dur * 2.2);
   }
   function strike(k, miss) {
-    var err = st.t - st.dur, p = miss ? 0 : point(err); st.phase = 'swing'; st.t2 = 0; st.p = p; st.late = err > 0; st.from = o.logX;
+    var err = st.t - st.dur, p = miss ? 0 : point(err); st.phase = 'swing'; st.t2 = 0; st.p = p; st.late = err > 0; st.from = o.logX; if (!miss) { k.oto('touch'); k.buzz(8); var q = S.proj(o.hit, k); k.ripple(q[0] / k.W, q[1] / k.H, '255,226,140', 1.5); }
   }
   function gong(k) {
     var p = st.p, i = st.i, T = S.T; st.phase = 'rest'; st.t = 0; k.add(p); st.res.push(p); st.pow = p / 9;
@@ -92,8 +92,10 @@
     st.streak = p >= 8 ? st.streak + 1 : 0; k.combo((st.streak > 1 ? '🔥' + st.streak + '　' : '') + Math.min(N, i + 2) + ' / ' + N);
     if (!p) { k.fx(0.5, 0.3, 'すかっ…', '#b9c4ea', 1); return; }
     st.bon.push({ s: BON[i], t: 0, x: i % 2 ? 1 : -1 });
-    k.fx(0.5, 0.27, p === 9 ? 'ゴーーーン!!' : p >= 7 ? 'ゴーーン!' : p >= 3 ? 'ゴーン' : 'コン…', p === 9 ? '#ffe27a' : '#ffffff', p === 9 ? 2 : 1); k.fx(0.5, 0.34, '+' + p, '#ffd36a', p === 9 ? 1 : 0);
-    k.shake(p === 9 ? 1.5 : 0.7); if (p === 9) k.flash('255,214,120', 1.3);
+    var hp = S.proj(o.hit, k), hx = hp[0] / k.W, hy = hp[1] / k.H; k.stop(p === 9 ? 0.09 : p >= 7 ? 0.05 : 0.02); k.buzz(p === 9 ? [45, 30, 90] : p >= 7 ? 35 : 15); o.punch = p / 9; k.ripple(hx, hy, '255,214,110', 2 + p * 0.28);
+    k.spark(hx, hy, p === 9 ? 30 : p >= 7 ? 16 : p >= 3 ? 8 : 3, { speed: 190 + p * 24, size: 5 + p * 0.5, life: 0.8, grav: 160 }); if (p === 9) k.spark(hx, hy, 14, { kind: 'dot', colors: ['#ffe9a8', '#ffffff'], speed: 420, size: 4, life: 0.9, grav: 60 });
+    k.fx(0.5, 0.27, p === 9 ? 'ゴーーーン!!' : p >= 7 ? 'ゴーーン!' : p >= 3 ? 'ゴーン' : 'コン…', p === 9 ? '#ffe27a' : '#ffffff', p === 9 ? 2 : 1); k.fx(0.5, 0.345, '+' + p, '#ffd36a', p === 9 ? 1 : 0); if (st.streak >= 3) k.fx(0.5, 0.2, st.streak + 'れんぞく いい音!', '#bfe6ff', 0);
+    k.shake(p === 9 ? 1.5 : 0.7); if (p === 9) k.flash('255,214,120', 0.75);
     st.wave = 0; st.swing = 0; var P = o.snow.geometry.attributes.position.array;
     for (var j = 0; j < o.sv.length; j += 3) { var x = P[j], y = P[j + 1] - BY, z = P[j + 2], d = Math.hypot(x, y, z) + 0.5, f = st.pow * 7 / d; o.sv[j] = x / d * f; o.sv[j + 1] = y / d * f; o.sv[j + 2] = z / d * f; }
   }
@@ -101,7 +103,7 @@
   window.IZGAME.register({
     id: 'joya', title: '🔔 除夜の鐘', sec: SEC,
     maxScore: function () { return N * 9; },
-    intro: function () { return '<p>光の輪が <b>金の丸に ぴったり重なったら</b> タップ!<br>鐘を <b>12回</b> つきます。</p><p>1回 いちばん良くて 9点。<br>全部 決まると <b style="color:#ffe05a">108点</b>(煩悩の数)!</p>'; },
+    intro: function () { return '<p>光の輪が <b>金の丸に</b><br><b>ぴったり重なったら</b> タップ!<br>鐘を <b>12回</b> つきます。</p><p>1回 いちばん良くて 9点。<br>全部 決まると <b class="k">108点</b>(煩悩の数)!</p>'; },
     init: function (k) { st = { list: plan('0'), i: 0, res: [], bon: [], phase: 'idle', t: 0, wave: 9, swing: 9, pow: 0, streak: 0 }; build(k); pose(0, 0); },
     resize: function (k) { if (S) S.resize(k); },
     start: function (k, seed) {
@@ -110,7 +112,7 @@
       k.combo('1 / ' + N); if (window.__izgDebug) window.__izgDebug.joya = st;
     },
     update: function (k, dt) {
-      st.t += dt; st.wave += dt; st.swing += dt;
+      o.punch = Math.max(0, (o.punch || 0) - dt * 3.2); st.t += dt; st.wave += dt; st.swing += dt;
       if (st.phase === 'wait' && st.t > 0.7) next();
       else if (st.phase === 'ring' && st.t > st.dur + 0.26) strike(k, true);
       else if (st.phase === 'swing') { st.t2 += dt; if (st.t2 >= HIT) gong(k); }
@@ -120,15 +122,16 @@
     },
     draw: function (k, g, W, H) {
       g.clearRect(-20, -20, W + 40, H + 40); if (!S) return;
-      var sh = k._shake * 0.05; S.camera.position.x = -0.25 + Math.sin(k.t * 80) * sh; S.camera.position.y = 2.35 + Math.cos(k.t * 67) * sh; S.render();
+      var sh = k._shake * 0.05; S.camera.position.x = -0.25 + Math.sin(k.t * 80) * sh; S.camera.position.y = 2.35 + Math.cos(k.t * 67) * sh; S.camera.position.z = o.cz * (1 - 0.045 * (o.punch || 0)); S.render();
       var p = S.proj(o.hit, k), R = Math.max(26, Math.min(W * 0.105, H * 0.07));
       if (st.phase === 'ring' || st.phase === 'swing' || st.phase === 'wait') { g.strokeStyle = 'rgba(255,214,110,.95)'; g.lineWidth = 4; g.beginPath(); g.arc(p[0], p[1], R, 0, 6.3); g.stroke(); g.strokeStyle = 'rgba(40,16,0,.45)'; g.lineWidth = 1.5; g.beginPath(); g.arc(p[0], p[1], R + 3.5, 0, 6.3); g.stroke(); }
       if (st.phase === 'ring') {
         var q = ringAt(), near = Math.abs(st.t - st.dur) < 0.06; g.strokeStyle = near ? '#ffffff' : 'rgba(190,226,255,' + Math.min(1, 0.25 + st.t * 2.4) + ')'; g.lineWidth = near ? 8 : 5.5; g.beginPath(); g.arc(p[0], p[1], Math.max(2, R * q), 0, 6.3); g.stroke();
-        if (st.i === 0) { g.textAlign = 'center'; g.font = 'bold 19px sans-serif'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText('👆 重なったら タップ!', W / 2, H * 0.885); g.fillStyle = '#fff'; g.fillText('👆 重なったら タップ!', W / 2, H * 0.885); }
+        if (st.i === 0) { k.moji(g, '👆 重なったら タップ!', W / 2, H * 0.875 + Math.sin(st.t * 7) * 3, Math.min(23, W * 0.058), '#ffffff', 'rgba(20,16,50,.92)', 6); }
       }
-      st.bon.forEach(function (x) { var u = x.t / 1.5; g.save(); g.globalAlpha = Math.min(1, (1 - u) * 2); g.translate(W * (0.42 + x.x * u * 0.24), H * (0.5 - u * 0.34)); g.rotate(x.x * u * 0.5); g.font = 'bold ' + Math.round(17 + u * 7) + 'px sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = 'rgba(60,20,80,.8)'; g.strokeText(x.s, 0, 0); g.fillStyle = '#e9c9ff'; g.fillText(x.s, 0, 0); g.restore(); });
+      st.bon.forEach(function (x) { var u = x.t / 1.5; g.save(); g.globalAlpha = Math.min(1, (1 - u) * 2); g.translate(W * (0.42 + x.x * u * 0.24), H * (0.5 - u * 0.34)); g.rotate(x.x * u * 0.5); k.moji(g, x.s, 0, 0, 18 + u * 7, '#e9c9ff', 'rgba(60,20,80,.85)', 5); g.restore(); });
     },
+    idle: function (k, dt) { pose(dt, (o.idle = (o.idle || 0) + dt)); },
     pointer: function (k, p, type) { if (type === 'down' && k.phase === 'play' && st.phase === 'ring' && st.t > 0.25) strike(k); },
     key: function (k, key) { if ((key === ' ' || key === 'Enter') && st.phase === 'ring' && st.t > 0.25) strike(k); },
     stop: function () { if (S) S.stop(); S = o = null; },

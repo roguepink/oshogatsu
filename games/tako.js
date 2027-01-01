@@ -60,28 +60,31 @@
   function mark(k) { var d = st.set; k.combo((st.f > d ? '🗻' : '・') + (st.tk > d ? '🦅' : '・') + (st.n > d ? '🍆' : '・') + (d ? ' ×' + d : '')); }
   function take(k, it, wx, wy) {
     var p = S.proj({ x: wx, y: wy, z: KZ }, k), fx = p[0] / k.W, fy = Math.max(0.1, p[1] / k.H - 0.06); k.add(PT[it.k]);
-    if (it.k === 'k') { st.k++; st.ow = 0; k.flash('255,235,90', 1.6); k.shake(2); k.fx(fx, fy, 'ビリビリ! −30', '#ff6a4a', 1); return; }
+    if (it.k === 'k') { st.k++; st.ow = 0; st.rn = 0; k.oto('biri'); k.buzz([40, 30, 60]); k.stop(0.06); k.spark(fx, fy, 14, { colors: ['#fff36a', '#ffffff', '#b9a0ff'], speed: 330 }); k.flash('255,235,90', 1.6); k.shake(2); k.fx(fx, fy, 'ビリビリ! −30', '#ff6a4a', 1); return; }
+    st.rn = (st.rn || 0) + 1; k.oto('pick', st.rn - 1, it.k === 'f'); k.buzz(it.k === 'f' ? 26 : 13); st.pop = 1; var C2 = it.k === 'f' ? ['#ffffff', '#8fc4ff', '#ffd23f'] : it.k === 't' ? ['#ffe27a', '#ffb45a', '#ffffff'] : ['#c79bff', '#ffffff', '#ffe27a']; k.spark(fx, fy + 0.06, it.k === 'f' ? 20 : 11, { colors: C2, speed: it.k === 'f' ? 320 : 230, size: it.k === 'f' ? 9 : 7 }); k.ripple(fx, fy + 0.06, '255,244,190', it.k === 'f' ? 2 : 1.35); if (it.k === 'f') k.stop(0.045); if (st.rn % 10 === 0) k.fx(0.5, 0.32, st.rn + 'れんぞく!', '#bfe6ff', 1);
     st[it.k === 't' ? 'tk' : it.k]++; burst(wx, wy, it.k === 'f' ? 16 : 8, it.k === 'f' ? 3 : 2); k.fx(fx, fy, '+' + PT[it.k], it.k === 'f' ? '#ff9a7a' : it.k === 't' ? '#ffe05a' : '#ffffff', it.k === 'f' ? 1 : 0);
-    if (Math.min(st.n, st.tk, st.f) > st.set) { st.set++; k.add(BONUS); k.fx(0.5, 0.2, '一富士 二鷹 三茄子!', '#ffe05a', 1); k.fx(0.5, 0.26, '+50', '#ffffff', 1); k.flash('255,200,110', 1); burst(wx, wy, 26, 4.2); }
+    if (Math.min(st.n, st.tk, st.f) > st.set) { st.set++; k.add(BONUS); k.stop(0.07); k.buzz([25, 25, 50]); if (window.OTO) window.OTO.duck(0.5, 0.4); k.oto('gold'); k.spark(0.5, 0.24, 26, { speed: 380, size: 9, life: 0.9 }); k.fx(0.5, 0.2, '一富士 二鷹 三茄子!', '#ffe05a', 1); k.fx(0.5, 0.26, '+50', '#ffffff', 1); k.flash('255,200,110', 1); burst(wx, wy, 26, 4.2); }
     mark(k);
   }
   window.IZGAME.register({
     id: 'tako', title: '🪁 初夢だこ', sec: SEC,
     maxScore: function (seed) { var c = { n: 0, t: 0, f: 0 }, s = 0; plan(seed).forEach(function (x) { if (x.k !== 'k') { c[x.k]++; s += PT[x.k]; } }); return s + Math.min(c.n, c.t, c.f) * BONUS; },
-    intro: function () { return '<p>初日の出の空へ! <br>指を <b>すべらせて</b> たこを動かそう。</p><div class="izg-leg"><div class="g"><span>🗻 <b>+30</b>　🦅 <b>+20</b>　🍆 <b>+10</b><br>3つ そろうたびに <b style="color:#ffe05a">+50</b></span></div><div class="b"><span>⛈ <b>かみなり雲 −30</b> … よける!</span></div></div><p>40秒。</p>'; },
+    intro: function () { return '<p>初日の出の空へ! <br>指を <b>すべらせて</b> たこを動かそう。</p><div class="izg-leg"><div class="g"><span>🗻 <b>+30</b>　🦅 <b>+20</b>　🍆 <b>+10</b><br>3つ そろうたびに <b class="k">+50</b></span></div><div class="b"><span>⛈ <b>かみなり雲 −30</b> … よける!</span></div></div><p>40秒。</p>'; },
     init: function (k) { build(k); reset('0'); pose(0, 0.9); },
     resize: function (k) { if (S) S.resize(k); },
     start: function (k, seed) { reset(seed); mark(k); if (window.__izgDebug) window.__izgDebug.tako = st; },
     update: function (k, dt) {
       var ox = st.x, oy = st.y, e = 1 - Math.exp(-dt * 11); st.x += (st.tx - st.x) * e; st.y += (st.ty - st.y) * e;
       if (dt > 0) { st.vx += ((st.x - ox) / dt - st.vx) * 0.25; st.vy += ((st.y - oy) / dt - st.vy) * 0.25; } st.ow += dt;
-      for (var i = 0; i < st.L.length; i++) { var it = st.L[i]; if (it.done || it.t > k.t) continue; it.done = true; var wx = it.x * o.sx, wy = it.y * o.sy, r = it.k === 'k' ? 0.42 : 0.6; if (Math.abs(wx - st.x) < r && Math.abs(wy - st.y) < r + 0.1) { it.hit = true; take(k, it, wx, wy); } }
+      for (var i = 0; i < st.L.length; i++) { var it = st.L[i]; if (it.done || it.t > k.t) continue; it.done = true; var wx = it.x * o.sx, wy = it.y * o.sy, r = it.k === 'k' ? 0.42 : 0.68; if (Math.abs(wx - st.x) < r && Math.abs(wy - st.y) < r + 0.1) { it.hit = true; take(k, it, wx, wy); } }
       pose(dt, k.t);
     },
     draw: function (k, g, W, H) {
       g.clearRect(-20, -20, W + 40, H + 40); if (!S) return; var s = k._shake * 0.06; S.camera.position.set(st.x * 0.12 + Math.sin(k.t * 80) * s, 0.25 + st.y * 0.1 + Math.cos(k.t * 67) * s, 0); S.camera.lookAt(st.x * 0.05, 0.25, -20); S.render();
-      if (k.phase === 'play' && k.t < 2.4) { g.textAlign = 'center'; g.font = 'bold 19px sans-serif'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText('👆 指を すべらせて 動かす', W / 2, H * 0.885); g.fillStyle = '#fff'; g.fillText('👆 指を すべらせて 動かす', W / 2, H * 0.885); }
+      if (k.phase === 'play' && k.t < 2.4) { k.moji(g, '👆 指を すべらせて 動かす', W / 2, H * 0.875 + Math.sin(k.t * 7) * 3, Math.min(22, W * 0.055), '#ffffff', 'rgba(60,20,40,.92)', 6); }
     },
+    noRipple: true,
+    idle: function (k, dt) { st.iy = (st.iy || 0) + dt; var e = 1 - Math.exp(-dt * 8); st.x += (st.tx - st.x) * e; st.y += (st.ty - st.y) * e; pose(dt, 0); },
     pointer: function (k, p, type) { if (k.phase !== 'play' || (type !== 'down' && type !== 'move')) return; st.tx = Math.max(-o.sx - 0.1, Math.min(o.sx + 0.1, (p.x * 2 - 1) * o.hw)); st.ty = Math.max(-o.sy - 0.1, Math.min(o.sy + 0.15, (1 - p.y * 2) * o.hh + 0.62)); },   // たこは 指の 少し上(指で かくれない)
     key: function (k, key) { var d = 0.45; if (key === 'ArrowLeft') st.tx -= d; if (key === 'ArrowRight') st.tx += d; if (key === 'ArrowUp') st.ty += d; if (key === 'ArrowDown') st.ty -= d; st.tx = Math.max(-o.sx, Math.min(o.sx, st.tx)); st.ty = Math.max(-o.sy, Math.min(o.sy, st.ty)); },
     stop: function () { if (S) S.stop(); S = o = null; },
@@ -92,11 +95,11 @@
     var T = S.T, i, p = Math.min(1, t / SEC); M = M || new T.Matrix4(); S.sky(D0, D1, p); S.scene.fog.color.set('#c97a8c').lerp(new T.Color('#ffdcb0'), p); S.hemi.intensity = 1.35 + p * 0.7;
     var sy = 2.2 + p * 15; o.sun.position.set(15, sy, -100); o.sg.position.set(15, sy, -99); o.sg.scale.setScalar(38 + p * 16);
     for (i = 0; i < o.cN; i++) { var c = o.cl[i]; c[2] += SPD * dt; if (c[2] > 4) c[2] -= 92; M.makeScale(c[3], c[3] * 0.8, c[3]); M.setPosition(c[0], c[1], c[2]); o.cloud.setMatrixAt(i, M); } o.cloud.instanceMatrix.needsUpdate = true;
-    var K = o.kite, jol = Math.max(0, 1 - st.ow * 1.4); K.position.set(st.x + Math.sin(t * 60) * 0.07 * jol, st.y + Math.sin(t * 2.3) * 0.04, KZ); K.rotation.set(-0.28 - st.vy * 0.05, st.vx * 0.05, -st.vx * 0.09 + Math.sin(t * 1.9) * 0.04 + jol * Math.sin(t * 40) * 0.3);
+    var K = o.kite, jol = Math.max(0, 1 - st.ow * 1.4); st.pop = Math.max(0, (st.pop || 0) - dt * 5); K.scale.setScalar(0.62 * (1 + Math.sin(st.pop * 3.14) * 0.18)); K.position.set(st.x + Math.sin(t * 60) * 0.07 * jol, st.y + Math.sin(t * 2.3) * 0.04, KZ); K.rotation.set(-0.28 - st.vy * 0.05, st.vx * 0.05, -st.vx * 0.09 + Math.sin(t * 1.9) * 0.04 + jol * Math.sin(t * 40) * 0.3);
     o.tails.forEach(function (q, n) { var a = q.geometry.attributes.position, b = q.userData.b; for (var j = 0; j < a.count; j++) { var d = 0.95 - b[j * 3 + 1]; a.setXYZ(j, b[j * 3] - st.vx * d * d * 0.09 + Math.sin(t * 7 - d * 4 + n) * 0.09 * d, -d + Math.max(-0.5, Math.min(0.5, -st.vy * d * 0.05)), Math.cos(t * 6 - d * 3 + n) * 0.12 * d); } a.needsUpdate = true; });
     var L = o.line.geometry.attributes.position; for (i = 0; i < 16; i++) { var u = i / 15; L.setXYZ(i, K.position.x * (1 - u) + 0.1 * u, K.position.y * (1 - u) - o.hh * 1.25 * u - Math.sin(u * 3.14) * 0.35, KZ - 0.02 + u * 2.2); } L.needsUpdate = true;
     var used = { n: 0, t: 0, f: 0, k: 0 };
-    for (i = 0; i < st.L.length; i++) { var it = st.L[i], z = KZ - (it.t - t) * SPD; if (z < -78 || z > 0.6 || it.hit) continue; var pl = o.pool[it.k], m = pl[used[it.k]]; if (!m) continue; used[it.k]++; m.visible = true; m.position.set(it.x * o.sx, it.y * o.sy, z); var b = m.children[0]; if (it.k === 'k') { b.rotation.z = Math.sin(t * 5 + i) * 0.12; m.scale.setScalar(1.12 + Math.sin(t * 14 + i) * 0.05); } else { b.rotation.y = it.k === 't' ? Math.sin(t * 2 + i) * 0.3 : t * 1.8 + i; b.rotation.z = it.k === 't' ? Math.sin(t * 9 + i) * 0.14 : 0; } }
+    for (i = 0; i < st.L.length; i++) { var it = st.L[i], z = KZ - (it.t - t) * SPD; if (z < -78 || z > KZ + (it.k === 'k' ? 2.3 : 3.6) || it.hit) continue; var pl = o.pool[it.k], m = pl[used[it.k]]; if (!m) continue; used[it.k]++; m.visible = true; var gx = it.x * o.sx, gy = it.y * o.sy, near = it.k !== 'k' && z > KZ - 3.4 ? Math.min(1, (z - KZ + 3.4) / 3.4) : 0; if (near && Math.abs(gx - st.x) < 0.9 && Math.abs(gy - st.y) < 1) { gx += (st.x - gx) * near * near * 0.85; gy += (st.y - gy) * near * near * 0.85; } m.position.set(gx, gy, z);   /* 近くの物は すっと 吸いよせられる */ var b = m.children[0]; if (it.k === 'k') { b.rotation.z = Math.sin(t * 5 + i) * 0.12; m.scale.setScalar(1.12 + Math.sin(t * 14 + i) * 0.05); } else { b.rotation.y = it.k === 't' ? Math.sin(t * 2 + i) * 0.3 : t * 1.8 + i; b.rotation.z = it.k === 't' ? Math.sin(t * 9 + i) * 0.14 : 0; } }
     ['n', 't', 'f', 'k'].forEach(function (q) { for (var j = used[q]; j < o.pool[q].length; j++) o.pool[q][j].visible = false; });
     var A = o.pt.geometry.attributes.position; o.pp.forEach(function (q, j) { if (q.t > 0.8) { A.setX(j, 999); return; } q.t += dt; A.setXYZ(j, A.getX(j) + q.v[0] * dt, A.getY(j) + q.v[1] * dt, A.getZ(j) + q.v[2] * dt); }); A.needsUpdate = true;
   }

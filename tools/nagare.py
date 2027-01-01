@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""大会を 最初から最後まで 自動で遊んで、進み方と点数の計算を確かめる(音は消す)。2人 × 3ゲーム。約4分"""
+"""大会を 最初から最後まで 自動で遊んで、進み方と点数の計算を確かめる(音は消す)。2人 × 4ゲーム。約6分"""
 import sys, os, threading, http.server, socketserver, json, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -19,15 +19,20 @@ with sync_playwright() as pw:
     p.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     p.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
     p.on('dialog', lambda d: d.accept())
+    p.add_init_script('window.__izgDebug = {}')
     p.goto(base); p.wait_for_timeout(400)
     db = lambda: json.loads(p.evaluate("localStorage.getItem('oshogatsu-v1')") or '{}')
     p.click('[data-taikai]'); p.fill('[data-name="0"]', 'あか'); p.fill('[data-name="1"]', 'しろ'); p.click('[data-hajime]'); p.wait_for_timeout(300)
     t = db()['taikai']; chk('大会が始まる', t and t['gi'] == 0 and t['pi'] == 0 and len(t['players']) == 2)
-    def play_one(tag, cx=0.5):
+    def play_one(tag, cx=0.5):   # かるたは 正しい札の場所を 聞いて おす(ときどき わざと まちがえる)
         p.click('[data-honban]'); p.wait_for_selector('#izg .izg-go', timeout=20000); p.click('#izg .izg-go')
         t0 = time.time(); n = 0
         while time.time() - t0 < 200:
             if p.query_selector('#izg .izg-big'): break
+            if tag.startswith('karuta'):
+                q = p.evaluate("(function(){var s=window.__izgDebug.karuta,b=document.querySelector('#izg canvas:not([style])').getBoundingClientRect();if(!s||s.ph!=='read')return null;var a=s.at();return [b.left+a[0]*b.width,b.top+a[1]*b.height]})()")
+                if q: p.mouse.move(*q); p.mouse.down(); p.mouse.up(); n += 1
+                p.wait_for_timeout(120 if cx == 0.5 else 300); continue
             x = 390 * (cx + 0.25 * ((n % 5) - 2) / 2); y = 844 * (0.45 + 0.08 * (n % 3))
             p.mouse.move(x, y); p.mouse.down(); p.mouse.move(x + 6, y - 6); p.mouse.up(); n += 1; p.wait_for_timeout(430)
         big = p.inner_text('#izg .izg-big'); res = p.inner_text('#izg .izg-panel')
@@ -35,7 +40,7 @@ with sync_playwright() as pw:
         btn = p.inner_text('#izg .izg-btns'); p.click('#izg .izg-go'); p.wait_for_timeout(500)
         return int(''.join(ch for ch in big if ch.isdigit()) or 0), res, btn
     seen = {}
-    for gi, gid in enumerate(['joya', 'tako', 'mochi']):
+    for gi, gid in enumerate(['joya', 'tako', 'mochi', 'karuta']):
         for pi in range(2):
             t = db()['taikai']; me = (gi + pi) % 2
             chk(f'{gid} {pi+1}人目の番は 正しい人', t['gi'] == gi and t['pi'] == pi and t['players'][me]['name'] in p.inner_text('.ban h2'), p.inner_text('.ban h2').replace('\n', ' '))
@@ -60,8 +65,8 @@ with sync_playwright() as pw:
     d = db(); t = d['taikai']; h = d['rireki'][0]
     PTS = [100, 70, 50, 40]
     tot = [0, 0]
-    for gi, gid in enumerate(['joya', 'tako', 'mochi']):
-        a, bb = seen[(gid, 0)], seen[(gid, 1)]; m = 2 if gi == 2 else 1
+    for gi, gid in enumerate(['joya', 'tako', 'mochi', 'karuta']):
+        a, bb = seen[(gid, 0)], seen[(gid, 1)]; m = 2 if gi == 3 else 1
         ra = 1 + (bb > a); rb = 1 + (a > bb); tot[0] += PTS[ra - 1] * m; tot[1] += PTS[rb - 1] * m
     got = [pl['total'] for pl in h['players']]
     chk('合計の お年玉ポイントが 計算どおり', got == tot, f'{got} / 計算 {tot} / 点 {seen}')

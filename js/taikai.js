@@ -1,11 +1,13 @@
 /* =====================================================================
    お正月 ゲーム大会 — 画面と 大会の進め方(2027-01-01 ノブさん
    「3つのゲームを ひとまとめに。お正月に集まった時に 点数を競い合う。基本は 一人ずつ」)
+   2027-01-02 かるた早取りを 足して 4つに。音楽(OTO.bgm)も 入れた
 
    ・みんなで大会: 名前を入れる → ゲームごとに 1人ずつ 順番に遊ぶ(スマホを回す)→ ゲームごとの順位で
      「お年玉ポイント」(1位100・2位70・3位50・4位40・5位30・6位20・7位10・8位5)→ さいごのゲームは 2倍(切れる)
      → 合計で 表彰式。みんな 同じ並び(seed)で遊ぶので 公平。
-   ・ひとりで遊ぶ: 3つのゲームを 好きに遊ぶ。自分の最高を 覚える。
+     かるただけは 1人ずつ ちがう並び(見ていた人が 札の場所を 覚えられるため)。
+   ・ひとりで遊ぶ: 4つのゲームを 好きに遊ぶ。自分の最高を 覚える。
    ・記録は このスマホの中だけ(localStorage)。どこにも 送らない。
    ・古い iPhone でも動くように、昔ながらの書き方(var・function)だけ。
    ===================================================================== */
@@ -18,7 +20,8 @@
   var GAMES = [
     { id: 'joya', name: '除夜の鐘', how: '光の輪が 重なったら タップ。12回で 108点満点', unit: '点', meijin: '鐘つき名人', mijika: '鐘' },
     { id: 'tako', name: '初夢だこ', how: '指で たこを動かして 富士・鷹・なすびを集める', unit: '点', meijin: 'たこあげ名人', mijika: 'たこ' },
-    { id: 'mochi', name: '鏡もちタワー', how: '動く おもちを タップで落として 高く積む', unit: '点', meijin: 'もちつみ名人', mijika: 'もち' }
+    { id: 'mochi', name: '鏡もちタワー', how: '動く おもちを タップで落として 高く積む', unit: '点', meijin: 'もちつみ名人', mijika: 'もち' },
+    { id: 'karuta', name: 'かるた早取り', how: '読み札と おなじ絵を タップ。早いほど 高い点', unit: '点', meijin: 'かるた名人', mijika: 'かるた' }
   ];
   function gdef(id) { for (var i = 0; i < GAMES.length; i++) if (GAMES[i].id === id) return GAMES[i]; return GAMES[0]; }
 
@@ -27,7 +30,8 @@
   var ICON = {
     joya: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#24305e"/><circle cx="14" cy="14" r="1.6" fill="#fff"/><circle cx="50" cy="11" r="1.3" fill="#fff"/><circle cx="54" cy="30" r="1.1" fill="#fff"/><circle cx="9" cy="34" r="1.2" fill="#fff"/><path d="M27 14q5-6 10 0" fill="none" stroke="#c98a12" stroke-width="3" stroke-linecap="round"/><path d="M17 46q0-30 15-32 15 2 15 32z" fill="#63ad95"/><path d="M17.6 38h28.8" stroke="#f3b73b" stroke-width="3"/><rect x="13" y="44" width="38" height="7" rx="3.5" fill="#3f7a66"/>' + KAO(32, 29, 0.95) + '</svg>',
     tako: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#8fd0f2"/><ellipse cx="14" cy="47" rx="11" ry="5" fill="#fff"/><ellipse cx="50" cy="17" rx="9" ry="4" fill="#fff" opacity=".9"/><path d="M34 44q-8 6-2 10t-3 8" fill="none" stroke="#d8392b" stroke-width="2.4" stroke-linecap="round"/><path d="M34 6 54 26 34 48 14 26z" fill="#fffaf0" stroke="#d8392b" stroke-width="3" stroke-linejoin="round"/><path d="M34 6v42M14 26h40" stroke="#f0c9b6" stroke-width="1.4"/>' + KAO(34, 25, 0.95) + '</svg>',
-    mochi: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#ffe1dc"/><path d="M16 56l3-10h26l3 10z" fill="#e4bd84"/><rect x="13" y="43" width="38" height="5" rx="2" fill="#f0d3a2"/><ellipse cx="32" cy="38" rx="19" ry="9" fill="#fff" stroke="#ead9c4" stroke-width="1.2"/><ellipse cx="32" cy="27" rx="14" ry="8" fill="#fff" stroke="#ead9c4" stroke-width="1.2"/><circle cx="32" cy="15" r="6.5" fill="#f7941d"/><path d="M32 9q4-5 8-2-3 4-8 2z" fill="#2f7d5c"/>' + KAO(32, 26, 0.8) + '</svg>'
+    mochi: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#ffe1dc"/><path d="M16 56l3-10h26l3 10z" fill="#e4bd84"/><rect x="13" y="43" width="38" height="5" rx="2" fill="#f0d3a2"/><ellipse cx="32" cy="38" rx="19" ry="9" fill="#fff" stroke="#ead9c4" stroke-width="1.2"/><ellipse cx="32" cy="27" rx="14" ry="8" fill="#fff" stroke="#ead9c4" stroke-width="1.2"/><circle cx="32" cy="15" r="6.5" fill="#f7941d"/><path d="M32 9q4-5 8-2-3 4-8 2z" fill="#2f7d5c"/>' + KAO(32, 26, 0.8) + '</svg>',
+    karuta: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#c9302a"/><g fill="#f3b73b" opacity=".55"><circle cx="11" cy="18" r="1.6"/><circle cx="53" cy="15" r="1.6"/><circle cx="55" cy="47" r="1.4"/></g><g transform="rotate(-15 24 36)"><rect x="9" y="17" width="25" height="35" rx="3.5" fill="#1f6b4a"/><rect x="11" y="19" width="21" height="31" rx="2.5" fill="#fffaf0"/><path d="M12 42l7-12q2.5-2.5 5 0l7 12z" fill="#5b8fd0"/><path d="M16.8 34l2.2-4q2.5-2.5 5 0l2.2 4-2.4 1.6-2.3-1.8-2.3 1.800z" fill="#fff"/></g><g transform="rotate(11 42 32)"><rect x="28" y="12" width="27" height="38" rx="3.5" fill="#1f6b4a"/><rect x="30" y="14" width="23" height="34" rx="2.5" fill="#fffaf0"/><circle cx="41.5" cy="33" r="10" fill="#f7941d"/><path d="M41.5 23.500q4-5 8.5-2.5-3 4.5-8.5 2.500z" fill="#2f7d5c"/>' + KAO(41.5, 33, 0.62) + '</g></svg>'
   };
   var HERO = '<svg class="e" viewBox="0 0 360 236" role="img" aria-label="鏡もち・除夜の鐘・たこ の絵"><defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9c9"/><stop offset=".62" stop-color="#ffd0b0"/><stop offset="1" stop-color="#ffb59a"/></linearGradient><clipPath id="hc"><rect width="360" height="236" rx="26"/></clipPath></defs><g clip-path="url(#hc)"><rect width="360" height="236" fill="url(#hs)"/>' +
     '<circle cx="180" cy="128" r="76" fill="#ef4b35"/><circle cx="180" cy="128" r="92" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-dasharray="2 16" stroke-linecap="round"/>' +
@@ -57,9 +61,12 @@
   function oto(n) { if (window.OTO) window.OTO.ui(n); }
   function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
   function show(name, html) {
-    timers.forEach(clearTimeout); timers = []; stopKami(); scr = name;
+    timers.forEach(clearTimeout); timers = []; stopKami(); scr = name; music(name);
     app.innerHTML = '<div class="obi"></div>' + html; window.scrollTo(0, 0);
   }
+  /* 音楽: 開いただけでは 鳴らさない(さいしょの画面は 静か)。ボタンを おして 進んだら 鳴る */
+  var susunda = false;
+  function music(name) { if (!window.OTO || !window.OTO.bgm) return; if (name !== 'home') susunda = true; window.OTO.bgm(!susunda ? null : name === 'final' ? 'hyosho' : 'home'); }
   function on(sel, fn) { var L = app.querySelectorAll(sel); for (var i = 0; i < L.length; i++) L[i].addEventListener('click', fn); }
   function topBar(back, title) {
     return '<div class="top"><button class="mini" data-back>' + (back || '‹ もどる') + '</button>' + (title ? '<b style="color:#8a6a50">' + title + '</b>' : '') + otoBtn() + '</div>';
@@ -91,7 +98,7 @@
   function sakiyomi() {
     if (yomi || !window.IZGAME) return; yomi = true;
     setTimeout(function () {
-      window.IZGAME.load('joya').then(function () { window.IZGAME.load('tako'); window.IZGAME.load('mochi'); }, function (e) {
+      window.IZGAME.load('joya').then(function () { window.IZGAME.load('tako'); window.IZGAME.load('mochi'); window.IZGAME.load('karuta'); ['img/karuta.webp', 'img/byobu.jpg'].forEach(function (u) { new Image().src = u; }); }, function (e) {
         if (navigator.onLine === false && !(e && e.no3d)) { yomi = false; return; }   // 電波がないだけ → あとで もう一度
         no3d = true; if (scr === 'home') home();
       });
@@ -106,8 +113,8 @@
     show('home',
       '<div class="top"><span></span>' + otoBtn() + '</div>' +
       '<div class="daimei"><small>新春</small><h1>お正月 <b>ゲーム大会</b></h1></div>' + HERO +
-      (no3d ? '<div class="card" style="border-color:#d8392b"><h2>このスマホでは 動きません</h2><p class="chui" style="font-size:14px">3つのゲームは 立体の絵で 動きます。このスマホ(古い機種)では 立体の絵が 出せませんでした。<b>ほかのスマホで 開いてください。</b>大会は スマホ1台あれば みんなで遊べます。</p></div>' : '') +
-      '<p class="hitokoto">3つのゲームで 点数しょうぶ!<br>スマホ1台を 順番に 回して遊べます</p>' +
+      (no3d ? '<div class="card" style="border-color:#d8392b"><h2>このスマホでは 動きません</h2><p class="chui" style="font-size:14px">4つのゲームは 立体の絵で 動きます。このスマホ(古い機種)では 立体の絵が 出せませんでした。<b>ほかのスマホで 開いてください。</b>大会は スマホ1台あれば みんなで遊べます。</p></div>' : '') +
+      '<p class="hitokoto">4つのゲームで 点数しょうぶ!<br>スマホ1台を 順番に 回して遊べます</p>' +
       '<div class="mittsu">' + GAMES.map(function (g) { return '<span>' + ICON[g.id] + g.name + '</span>'; }).join('') + '</div>' + cont +
       '<button class="btn" data-taikai><span>🏆</span><span>みんなで 大会<small>2〜8人で 順番に遊んで 順位を決める</small></span></button>' +
       '<button class="btn shiro" data-solo>🎮 ひとりで 遊ぶ・れんしゅう</button>' +
@@ -128,11 +135,11 @@
       '<p style="padding-left:1em">1位 100 ・ 2位 70 ・ 3位 50 ・ 4位 40<br>5位 30 ・ 6位 20 ・ 7位 10 ・ 8位 5</p>' +
       '<p>・<b>さいごのゲームは ポイント2倍</b>(逆転のチャンス)。切ることも できます。</p>' +
       '<p>・ポイントの合計が いちばん多い人が <b>優勝</b> です。</p>' +
-      '<p>・みんな 同じ並びで遊ぶので、あとの人が 有利になりません。</p>';
+      '<p>・みんな 同じ並びで遊ぶので、あとの人が 有利になりません(かるただけは、1人ずつ 並びが 変わります)。</p>';
   }
   function asobikata() {
     show('asobikata', topBar() + '<h2 class="midashi">遊び方</h2><div class="card"><h2>🏆 みんなで 大会</h2>' + rulesHtml() + '</div>' +
-      '<div class="card"><h2>3つのゲーム</h2>' + GAMES.map(function (g) { return '<div class="meijin" style="margin:8px 0"><div>' + ICON[g.id] + '<span><b>' + g.name + '</b><br><span class="chui">' + g.how + '</span></span></div></div>'; }).join('') + '</div>' +
+      '<div class="card"><h2>4つのゲーム</h2>' + GAMES.map(function (g) { return '<div class="meijin" style="margin:8px 0"><div>' + ICON[g.id] + '<span><b>' + g.name + '</b><br><span class="chui">' + g.how + '</span></span></div></div>'; }).join('') + '</div>' +
       '<div class="card"><h2>記録について</h2><p class="chui">名前や点数は、このスマホの中だけに 覚えます。どこにも 送りません。</p></div>');
     wireOto(); on('[data-back]', function () { oto('back'); home(); });
   }
@@ -142,7 +149,7 @@
   function setup() {
     if (!draft) {
       var n = DB.names.length >= MINP ? DB.names : ['', ''];
-      draft = { players: n.slice(0, MAXP).map(function (x, i) { return typeof x === 'string' ? { name: x, kao: FACE[i % FACE.length] } : { name: x.name || '', kao: x.kao || FACE[i % FACE.length] }; }), games: { joya: 1, tako: 1, mochi: 1 }, double: DB.double !== false };
+      draft = { players: n.slice(0, MAXP).map(function (x, i) { return typeof x === 'string' ? { name: x, kao: FACE[i % FACE.length] } : { name: x.name || '', kao: x.kao || FACE[i % FACE.length] }; }), games: { joya: 1, tako: 1, mochi: 1, karuta: 1 }, double: DB.double !== false };
     }
     var d = draft;
     show('setup', topBar() + '<h2 class="midashi">だれが 遊ぶ?</h2>' +
@@ -207,9 +214,9 @@
   /* ---------------- ゲームを 開く ---------------- */
   function play(renshu) {
     var t = DB.taikai, gid = t.games[t.gi], g = gdef(gid), me = who(t), p = t.players[me], last = t.pi === t.players.length - 1, saved = false;
-    oto('go');
+    oto('go'); susunda = true; window.OTO.bgm(gid);
     window.IZGAME.open({
-      game: gid, seed: renshu ? 'r' + Math.random() : t.id + ':' + gid,
+      game: gid, seed: renshu ? 'r' + Math.random() : t.id + ':' + gid + (gid === 'karuta' ? ':' + me : ''),
       badge: renshu ? 'れんしゅう(点に 入りません)' : esc(p.kao + ' ' + p.name) + ' さんの 本番',
       onEnd: function (score, aborted) {
         if (renshu || aborted) return renshu && !aborted ? 'れんしゅうでした。本番は これから!' : '';
@@ -363,7 +370,7 @@
     on('[data-back]', function () { oto('back'); home(); });
     on('[data-taikai]', function () { oto('tap'); if (DB.taikai && !DB.taikai.done) resume(); else setup(); });
     on('[data-g]', function () {
-      var gid = this.getAttribute('data-g'); oto('go');
+      var gid = this.getAttribute('data-g'); oto('go'); susunda = true; window.OTO.bgm(gid);
       window.IZGAME.open({
         game: gid, seed: 's' + Date.now(), best: DB.solo[gid] || 0, bestLabel: '自分の最高',
         onEnd: function (score, aborted) { if (aborted) return ''; var old = DB.solo[gid] || 0; if (score > old) { DB.solo[gid] = score; save(); return old ? '🎉 新記録!(前は ' + old + ')' : '🎉 はじめての 記録!'; } return '自分の最高は ' + old; },
@@ -387,9 +394,9 @@
   /* 確認用: ためしの大会を 入れる(#demo=turn / kekka / final) */
   function demo(kind) {
     var N = ['おじいちゃん', 'ママ', 'はると', 'パパ'], P = N.map(function (n, i) { return { name: n, kao: FACE[i], iro: IRO[i] }; });
-    var t = { id: 'demo', at: Date.now(), players: P, games: ['joya', 'tako', 'mochi'], double: true, scores: { joya: [88, 96, 71, 80], tako: [310, 240, 380, 270], mochi: [420, 260, 515, 330] }, gi: 2, pi: 4, done: false };
-    if (kind === 'turn') { t.gi = 1; t.pi = 2; t.scores.tako = [null, 240, 380, null]; t.scores.mochi = []; }
-    if (kind === 'kekka') { t.gi = 0; t.scores.tako = []; t.scores.mochi = []; }
+    var t = { id: 'demo', at: Date.now(), players: P, games: ['joya', 'tako', 'mochi', 'karuta'], double: true, scores: { joya: [88, 96, 71, 80], tako: [310, 240, 380, 270], mochi: [420, 260, 515, 330], karuta: [905, 1180, 1324, 1042] }, gi: 3, pi: 4, done: false };
+    if (kind === 'turn') { t.gi = 1; t.pi = 2; t.scores.tako = [null, 240, 380, null]; t.scores.mochi = []; t.scores.karuta = []; }
+    if (kind === 'kekka') { t.gi = 0; t.scores.tako = []; t.scores.mochi = []; t.scores.karuta = []; }
     DB.taikai = t; if (kind === 'turn') turn(); else if (kind === 'kekka') kekka(); else final(kind === 'final2');
   }
   var m = /demo=(\w+)/.exec(location.hash);
