@@ -21,7 +21,8 @@
 | `js/oto.js` | 音(ファイルなし・その場で作る) |
 | `games/joya.js` `tako.js` `mochi.js` `_3d.js` | 3つのゲーム本体。居酒屋ノブ(roguepink/izakaya)の `games/` の写し(中身は変えていない) |
 | `vendor/three` | 立体の部品 three.js(MIT)。居酒屋ノブと同じ物 |
-| `tools/` | 確かめる道具(`miru.py` 画面を撮る・`nagare.py` 大会を通しで遊ぶ・`e.py` アイコンと紹介の絵を作る・`utsusu.sh` ゲームを写し直す) |
+| `tools/` | 確かめる道具(`miru.py` 画面を撮る・`nagare.py` 大会を通しで遊ぶ・`utsusu.sh` ゲームを写し直す) |
+| アイコン4種・`ogp.jpg` | 立体の絵(鏡もち・鐘・たこ)。絵を変えるときは、ホーム画面のアイコン・LINE に出る絵の両方を そろえて変える |
 
 居酒屋ノブのほうで 3つのゲームを直したら、`tools/utsusu.sh` で写し直す。
 
