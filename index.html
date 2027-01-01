@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#d8392b">
+<title>お正月 ゲーム大会</title>
+<meta name="description" content="除夜の鐘・初夢だこ・鏡もちタワー。3つのゲームで、みんなで点数を競おう!スマホ1台を 順番に回して遊べます。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ゲーム大会">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:title" content="お正月 ゲーム大会">
+<meta property="og:description" content="除夜の鐘・初夢だこ・鏡もちタワー。3つのゲームで、みんなで点数を競おう!">
+<meta property="og:image" content="https://roguepink.github.io/oshogatsu/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --aka: #d8392b; --aka2: #a92419; --kin: #f3b73b; --kin2: #c98a12; --shiro: #fffaf0; --sumi: #3d2b22; --matsu: #2f7d5c; --momo: #ffe1dc; --kami: #fff6e6; color-scheme: light; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { height: 100%; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100%; color: var(--sumi); background: var(--kami);
+    background-image: radial-gradient(#f3dcc0 1.6px, transparent 1.8px); background-size: 18px 18px;
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", system-ui, sans-serif;
+    line-height: 1.6; overscroll-behavior-y: none; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  #app { max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(env(safe-area-inset-bottom, 0px) + 22px); }
+  .obi { height: 12px; margin: -14px -16px 12px; margin-top: calc(-14px - env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); box-sizing: content-box;
+    background-color: var(--aka); background-image: linear-gradient(45deg, var(--aka2) 25%, transparent 25%, transparent 75%, var(--aka2) 75%), linear-gradient(45deg, var(--aka2) 25%, transparent 25%, transparent 75%, var(--aka2) 75%); background-size: 12px 12px; background-position: 0 0, 6px 6px; }
+  h1, h2, h3, p { margin: 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; margin-bottom: 8px; }
+  .mini { border: 2px solid #e6cfae; background: var(--shiro); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 700; color: #7a5a42; }
+  .mini:active { background: #f7e7cc; }
+  .daimei { text-align: center; margin: 2px 0 6px; }
+  .daimei small { display: inline-block; background: var(--aka); color: #fff; font-weight: 800; font-size: 13px; letter-spacing: .2em; border-radius: 999px; padding: 2px 14px 2px 18px; }
+  .daimei h1 { font-size: clamp(30px, 9.4vw, 44px); font-weight: 900; line-height: 1.2; color: var(--aka2); letter-spacing: .02em; text-shadow: 0 2px 0 #fff, 0 4px 0 #f3d9b5; }
+  .daimei h1 b { color: var(--kin2); }
+  .e { display: block; width: 100%; width: min(100%, calc(36vh * 360 / 236)); margin: 0 auto; height: auto; border-radius: 26px; box-shadow: 0 6px 0 #ecd2ae, 0 14px 26px rgba(150, 90, 40, .18); }
+  .hitokoto { text-align: center; font-weight: 700; font-size: 15px; margin: 14px 0 4px; }
+  .mittsu { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+  .mittsu span { flex: 1; max-width: 120px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 800; color: #8a6a50; text-align: center; line-height: 1.3; }
+  .mittsu svg { width: 54px; height: 54px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; border: 0; border-radius: 20px; padding: 15px 16px; font-weight: 900; font-size: 21px; line-height: 1.3;
+    background: var(--aka); color: #fff; box-shadow: 0 6px 0 var(--aka2), 0 12px 18px rgba(170, 40, 25, .22); margin-top: 14px; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--aka2); }
+  .btn small { display: block; font-size: clamp(11px, 3.4vw, 13px); font-weight: 700; opacity: .92; }
+  .btn.kin { background: var(--kin); color: #4a3208; box-shadow: 0 6px 0 var(--kin2), 0 12px 18px rgba(170, 120, 20, .2); }
+  .btn.kin:active { box-shadow: 0 2px 0 var(--kin2); }
+  .btn.shiro { background: var(--shiro); color: var(--aka2); box-shadow: inset 0 0 0 3px #f0c9b6, 0 5px 0 #ecd2ae; font-size: 18px; padding: 12px 14px; }
+  .btn.shiro:active { box-shadow: inset 0 0 0 3px #f0c9b6, 0 1px 0 #ecd2ae; }
+  .btn .ic { width: 38px; height: 38px; flex: none; }
+  .btn > span { text-align: left; }
+  .shita { margin-top: auto; padding-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; }
+  .link { border: 0; background: none; color: #8a6a50; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 8px 6px; }
+  .card { background: var(--shiro); border-radius: 22px; padding: 16px; box-shadow: 0 5px 0 #ecd2ae; border: 2px solid #f3e2c6; margin-top: 12px; }
+  .card h2 { font-size: 18px; font-weight: 900; color: var(--aka2); margin-bottom: 8px; }
+  .midashi { text-align: center; font-size: 24px; font-weight: 900; color: var(--aka2); line-height: 1.35; }
+  .chui { font-size: 13px; color: #8a6a50; font-weight: 600; }
+  /* 名前を入れる */
+  .hito { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .maru { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; font-size: 24px; line-height: 1; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12); padding: 0; }
+  .maru.dai { width: 112px; height: 112px; font-size: 62px; box-shadow: inset 0 -7px 0 rgba(0, 0, 0, .12), 0 6px 0 #ecd2ae; }
+  .maru.sho { width: 32px; height: 32px; font-size: 17px; }
+  .hito input { flex: 1; min-width: 0; border: 2px solid #e6cfae; border-radius: 14px; padding: 10px 12px; font-size: 18px; font-weight: 800; background: #fff; }
+  .hito input:focus { outline: 3px solid #f6c9a8; border-color: var(--aka); }
+  .hito .kesu { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #f3e2c6; color: #8a6a50; font-weight: 900; font-size: 18px; padding: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: flex; align-items: center; gap: 6px; border: 2px solid #e6cfae; background: #fff; border-radius: 999px; padding: 6px 14px 6px 8px; font-weight: 800; font-size: 15px; color: #a08a76; }
+  .chip svg { width: 28px; height: 28px; opacity: .45; }
+  .chip.on { border-color: var(--aka); color: var(--aka2); background: var(--momo); }
+  .chip.on svg { opacity: 1; }
+  .kirikae { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; text-align: left; padding: 4px 0; font-weight: 800; font-size: 15px; }
+  .kirikae i { flex: none; width: 50px; height: 28px; border-radius: 999px; background: #d9c6ac; position: relative; transition: background .15s; }
+  .kirikae i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+  .kirikae.on i { background: var(--matsu); }
+  .kirikae.on i::after { transform: translateX(22px); }
+  details { margin-top: 10px; font-size: 14px; }
+  summary { font-weight: 800; color: #8a6a50; padding: 4px 0; }
+  /* 番 */
+  .susumi { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 900; color: var(--aka2); font-size: 17px; }
+  .susumi svg { width: 44px; height: 44px; }
+  .susumi small { display: block; font-size: 12px; color: #8a6a50; font-weight: 700; line-height: 1.2; }
+  .bai { display: inline-block; background: var(--kin); color: #4a3208; font-weight: 900; font-size: 13px; border-radius: 999px; padding: 1px 10px; margin-left: 4px; vertical-align: middle; }
+  .ban { text-align: center; margin: 18px 0 6px; }
+  .ban .maru { margin: 0 auto 10px; }
+  .ban h2 { font-size: clamp(28px, 9vw, 40px); font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
+  .ban h2 small { font-size: .55em; font-weight: 800; }
+  .ban p { font-weight: 700; color: #8a6a50; }
+  .narabi { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+  .narabi span { display: flex; align-items: center; gap: 5px; background: #fff; border: 2px solid #f0dcbc; border-radius: 999px; padding: 3px 10px 3px 4px; font-size: 13px; font-weight: 800; max-width: 100%; }
+  .narabi span.ima { border-color: var(--aka); background: var(--momo); }
+  .narabi span.mada { opacity: .55; }
+  .narabi b { font-variant-numeric: tabular-nums; }
+  /* 順位 */
+  .jun { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 2px dashed #f0dcbc; }
+  .jun:last-child { border-bottom: 0; }
+  .jun .i { flex: none; width: 38px; text-align: center; font-weight: 900; font-size: 18px; color: #8a6a50; }
+  .jun .i.m { font-size: 28px; line-height: 1; }
+  .jun .n { flex: 1; min-width: 0; font-weight: 900; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jun .n small { display: block; font-size: 12px; font-weight: 700; color: #8a6a50; white-space: normal; }
+  .jun .s { flex: none; text-align: right; font-weight: 800; font-size: 14px; color: #8a6a50; font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .jun .s b { display: block; font-size: 22px; color: var(--aka2); font-weight: 900; }
+  .jun.ichi { background: linear-gradient(90deg, #fff1c9, #fffaf0); border-radius: 14px; border-bottom-color: transparent; }
+  .jun.kakushi { visibility: hidden; }
+  .jun.deru { animation: deru .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+  @keyframes deru { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  .yusho { text-align: center; margin-top: 6px; }
+  .yusho .kan { font-size: 54px; line-height: 1; }
+  .yusho h2 { font-size: clamp(26px, 8.4vw, 38px); font-weight: 900; color: var(--aka2); line-height: 1.3; overflow-wrap: anywhere; }
+  .yusho p { font-weight: 800; color: var(--kin2); }
+  .meijin { display: flex; flex-direction: column; gap: 6px; }
+  .meijin div { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+  .meijin svg { width: 34px; height: 34px; flex: none; }
+  .meijin b { color: var(--aka2); }
+  /* ひとりで */
+  .g1 { display: flex; align-items: center; gap: 12px; width: 100%; border: 2px solid #f3e2c6; background: var(--shiro); border-radius: 22px; padding: 12px 14px; margin-top: 12px; box-shadow: 0 5px 0 #ecd2ae; text-align: left; }
+  .g1:active { transform: translateY(3px); box-shadow: 0 2px 0 #ecd2ae; }
+  .g1 svg { width: 66px; height: 66px; flex: none; }
+  .g1 b { display: block; font-size: 20px; font-weight: 900; color: var(--aka2); line-height: 1.3; }
+  .g1 span { display: block; font-size: 13px; font-weight: 700; color: #8a6a50; line-height: 1.45; }
+  .g1 em { font-style: normal; flex: none; margin-left: auto; text-align: right; font-size: 12px; font-weight: 800; color: #8a6a50; line-height: 1.2; }
+  .g1 em i { display: block; font-style: normal; font-size: 22px; font-weight: 900; color: var(--kin2); font-variant-numeric: tabular-nums; }
+  #kami { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+  #oshirase { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); transform: translateX(-50%); background: rgba(60, 40, 30, .94); color: #fff; font-weight: 800; font-size: 15px; border-radius: 999px; padding: 10px 18px; z-index: 60; max-width: 92vw; text-align: center; }
+  noscript { display: block; padding: 40px 20px; text-align: center; font-weight: 800; }
+  @media (prefers-reduced-motion: reduce) { .jun.deru { animation: none; } .btn:active { transform: none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="kami" hidden></canvas>
+<noscript>このゲームは、スマホのブラウザの「JavaScript」が 入のときに 動きます。</noscript>
+<script>
+  /* 3つのゲームの一覧(わく js/game-kit.js が ここを見る)。ゲームのファイルは 遊ぶときだけ 読みこむ */
+  window.SHOP = { GAMES: [
+    { id: 'joya', name: '除夜の鐘', icon: '🔔', sec: 75, noTimer: true, three: true, file: 'games/joya.js' },
+    { id: 'tako', name: '初夢だこ', icon: '🪁', sec: 40, three: true, file: 'games/tako.js' },
+    { id: 'mochi', name: '鏡もちタワー', icon: '🍡', sec: 180, noTimer: true, three: true, file: 'games/mochi.js' }
+  ] };
+</script>
+<script src="js/oto.js"></script>
+<script src="js/game-kit.js"></script>
+<script src="js/taikai.js"></script>
+<script>
+  // LINE の中で開いたときだけ、1回だけ案内する(LINE の中は画面が小さく、ホーム画面にも入れられない)
+  (function () {
+    var seenKey = 'oshogatsu-line-tip', seen = false;
+    try { seen = localStorage.getItem(seenKey) === '1'; } catch (e) {}
+    var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    if (!/\bLine\//i.test(navigator.userAgent) || standalone || seen) return;
+    var bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(56px + env(safe-area-inset-top,0px));z-index:99999;background:#fffaf0;color:#3d2b22;border:3px solid #d8392b;border-radius:14px;padding:10px 40px 10px 12px;font:700 13px/1.5 system-ui,sans-serif;box-shadow:0 4px 0 #ecd2ae';
+    bar.textContent = 'LINEの中だと画面が小さめです。右下の「…」(または右上の︙)から「ブラウザで開く」を選ぶと、大きく遊べて、ホーム画面にも入れられます。';
+    var x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'とじる'); x.textContent = '×';
+    x.style.cssText = 'position:absolute;top:4px;right:6px;width:32px;height:32px;padding:0;border:0;background:none;font:900 20px/1 system-ui;color:#3d2b22';
+    x.addEventListener('click', function () { try { localStorage.setItem(seenKey, '1'); } catch (e) {} bar.remove(); });
+    bar.appendChild(x); addEventListener('load', function () { document.body.appendChild(bar); setTimeout(function () { try { localStorage.setItem(seenKey, '1'); } catch (e) {} bar.remove(); }, 8000); });
+  })();
+  // ホーム画面に入れられる(アプリのように開く)ための登録
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+</script>
+<script>
+  // はじめの画面(インストール / このまま遊ぶ)。install.js が出す。ホーム画面から開いたときは出ない
+  window.INSTALL_GATE = { id: 'oshogatsu', name: 'お正月 ゲーム大会', icon: 'icon-192.png', color: '#d8392b',
+    tagline: '3つのゲームで みんなで点数しょうぶ',
+    desc: '除夜の鐘・初夢だこ・鏡もちタワー。かんたんな 3つのゲームで、家族や 友だちと 点数を 競えます。スマホ1台を 順番に 回して遊べます。',
+    points: ['名前を入れて 順番に遊ぶと、順位と お年玉ポイントを 自動で計算', 'さいごは 表彰式。結果を 画像で 送れます', 'ひとりで れんしゅうも できます'],
+    shots: ['shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg'], badges: ['無料', '広告なし', '登録なし'] };
+</script>
+<script src="install.js"></script>
+</body>
+</html>

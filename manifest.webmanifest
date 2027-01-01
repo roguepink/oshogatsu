@@ -1,0 +1,24 @@
+{
+  "name": "お正月 ゲーム大会",
+  "short_name": "ゲーム大会",
+  "description": "除夜の鐘・初夢だこ・鏡もちタワー。3つのゲームで、みんなで点数を競おう!スマホ1台を 順番に回して遊べます。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./?app=oshogatsu-1",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff6e6",
+  "theme_color": "#d8392b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "shots/1.jpg", "sizes": "540x1168", "type": "image/jpeg", "form_factor": "narrow" },
+    { "src": "shots/2.jpg", "sizes": "540x1168", "type": "image/jpeg", "form_factor": "narrow" },
+    { "src": "shots/3.jpg", "sizes": "540x1168", "type": "image/jpeg", "form_factor": "narrow" },
+    { "src": "shots/4.jpg", "sizes": "540x1168", "type": "image/jpeg", "form_factor": "narrow" }
+  ]
+}
