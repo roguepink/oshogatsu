@@ -2,7 +2,7 @@
 import os
 from playwright.sync_api import sync_playwright
 src=open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'js/oto.js')).read()
-L=[['fx','yoi'],['fx','hajime'],['fx','touch'],['fx','deal',2],['fx','flip'],['fx','reveal'],['fx','hint'],['fx','slap',1,0],['fx','slap',5,2],['fx','slap',9,3],['fx','fly'],['fx','pile',3],['fx','miss'],['fx','sweep'],['fx','gold'],['fx','fin'],['fx','hazumi'],['fx','furi'],['fx','mochi',0],['fx','mochi',4],['fx','pick',0],['fx','pick',6,True],['fx','biri'],['fx','count',3],['game','joya','add',9],['game','joya','add',3],['ui','tap'],['ui','go'],['ui','win'],['game','joya','end',5]]
+L=[['fx','yoi'],['fx','ima'],['fx','hajime'],['fx','touch'],['fx','deal',2],['fx','flip'],['fx','reveal'],['fx','hint'],['fx','slap',1,0],['fx','slap',5,2],['fx','slap',9,3],['fx','fly'],['fx','pile',3],['fx','miss'],['fx','sweep'],['fx','gold'],['fx','fin'],['fx','hazumi'],['fx','furi'],['fx','mochi',0],['fx','mochi',4],['fx','pick',0],['fx','pick',6,True],['fx','biri'],['fx','count',3],['game','joya','add',9],['game','joya','add',3],['ui','tap'],['ui','go'],['ui','win'],['game','joya','end',5]]
 with sync_playwright() as pw:
     b=pw.chromium.launch(channel='chrome',args=['--mute-audio']); p=b.new_page(); p.goto('about:blank')
     for a in L:
