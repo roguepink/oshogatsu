@@ -18,10 +18,10 @@
   var FACE = ['🎍', '🐑', '🍊', '🗻', '🌸', '🍡', '🔔', '🐟', '🌅', '🎏', '🍵', '🐶', '🐱', '⭐'];
   var IRO = ['#ffd5cf', '#cfeedd', '#ffe3b8', '#d3e4fb', '#ffd6ea', '#e6dbfb', '#fff0a8', '#cdeff0'];
   var GAMES = [
-    { id: 'joya', name: '除夜の鐘', how: '光の輪が 重なったら タップ。12回で 108点満点', unit: '点', meijin: '鐘つき名人', mijika: '鐘' },
-    { id: 'tako', name: '初夢だこ', how: '指で たこを動かして 富士・鷹・なすびを集める', unit: '点', meijin: 'たこあげ名人', mijika: 'たこ' },
-    { id: 'mochi', name: '鏡もちタワー', how: '動く おもちを タップで落として 高く積む', unit: '点', meijin: 'もちつみ名人', mijika: 'もち' },
-    { id: 'karuta', name: 'かるた早取り', how: '読み札と おなじ絵を タップ。早いほど 高い点', unit: '点', meijin: 'かるた名人', mijika: 'かるた' }
+    { id: 'joya', name: '除夜の鐘', how: 'ボタンが ひかったら タッチ!', unit: '点', meijin: '鐘つき名人', mijika: '鐘' },
+    { id: 'tako', name: '初夢だこ', how: 'ゆびで たこを うごかして あつめよう!', unit: '点', meijin: 'たこあげ名人', mijika: 'たこ' },
+    { id: 'mochi', name: '鏡もちタワー', how: 'ボタンが ひかったら おとして つもう!', unit: '点', meijin: 'もちつみ名人', mijika: 'もち' },
+    { id: 'karuta', name: 'かるた早取り', how: 'おなじ えを タッチ!', unit: '点', meijin: 'かるた名人', mijika: 'かるた' }
   ];
   function gdef(id) { for (var i = 0; i < GAMES.length; i++) if (GAMES[i].id === id) return GAMES[i]; return GAMES[0]; }
 
@@ -58,10 +58,11 @@
   /* ---------------- 道具 ---------------- */
   var app = document.getElementById('app'), scr = 'home', timers = [];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function koe(id, at) { if (window.OTO && window.OTO.koe) window.OTO.koe(id, at); }   // 声(イレブンラボ。ノブさん 2027-01-02「使えるとこは どんどん使って」)
   function oto(n) { if (window.OTO) window.OTO.ui(n); }
   function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
   function show(name, html) {
-    timers.forEach(clearTimeout); timers = []; stopKami(); scr = name; music(name);
+    timers.forEach(clearTimeout); timers = []; stopKami(); if (window.OTO && window.OTO.damare) window.OTO.damare(); scr = name; music(name);
     app.innerHTML = '<div class="obi"></div>' + html; window.scrollTo(0, 0);
   }
   /* 音楽: 開いただけでは 鳴らさない(さいしょの画面は 静か)。ボタンを おして 進んだら 鳴る */
@@ -120,7 +121,7 @@
       '<button class="btn shiro" data-solo>🎮 ひとりで 遊ぶ・れんしゅう</button>' +
       '<div class="shita">' + (DB.rireki.length ? '<button class="link" data-rireki>📜 これまでの大会</button>' : '') + '<button class="link" data-asobikata>❓ 遊び方</button></div>');
     wireOto(); sakiyomi();
-    on('[data-taikai]', function () { oto('tap'); if (DB.taikai && !DB.taikai.done && !confirm('いまの大会を やめて、新しく はじめますか?')) return; setup(); });
+    on('[data-taikai]', function () { oto('tap'); if (DB.taikai && !DB.taikai.done && !confirm('いまの大会を やめて、新しく はじめますか?')) return; koe('taikai', 0.15); setup(); });
     on('[data-tsuzuki]', function () { oto('go'); resume(); });
     on('[data-solo]', function () { oto('tap'); solo(); });
     on('[data-rireki]', function () { oto('tap'); rireki(); });
@@ -201,6 +202,7 @@
       '<div class="shita">' + (t.pi > 0 ? '<button class="link" data-modosu>↩ ひとつ前の人を やり直す</button>' : '') + '<button class="link" data-yameru>大会を やめる</button></div>');
     wireOto();
     on('[data-back]', function () { oto('back'); home(); });
+    koe(t.pi > 0 ? 'tsugi' : 't_' + g.id, 0.35);
     on('[data-honban]', function () { play(false); });
     on('[data-renshu]', function () { play(true); });
     on('[data-modosu]', function () { var prev = (t.gi + t.pi - 1) % t.players.length; if (!confirm(t.players[prev].name + ' さんの点を 消して、やり直しますか?')) return; t.scores[t.games[t.gi]][prev] = null; t.pi--; save(); oto('back'); turn(); });
@@ -247,7 +249,7 @@
       if (k >= n) { var a = document.getElementById('ato'); if (a) a.style.visibility = ''; return; }
       var row = rows[n - 1 - k]; row.classList.remove('kakushi'); row.classList.add('deru'); oto(k === n - 1 ? 'go' : 'rank'); k++; later(reveal, k === n - 1 ? 750 : 420);
     }
-    later(reveal, 350);
+    koe('kekka', 0.1); later(reveal, 350);
     on('[data-back]', function () { oto('back'); home(); });
     on('[data-tsugi]', function () { if (lastG) { oto('tap'); final(false); } else { t.gi++; t.pi = 0; save(); oto('go'); turn(); } });
     on('[data-modosu]', function () { var prev = (t.gi + t.players.length - 1) % t.players.length; if (!confirm(t.players[prev].name + ' さんの点を 消して、やり直しますか?')) return; sc[prev] = null; t.pi = t.players.length - 1; save(); oto('back'); turn(); });
@@ -276,7 +278,7 @@
       '<button class="btn shiro" data-owari>おわる</button></div>');
     wireOto();
     var rows = app.querySelectorAll('.jun.kakushi'), n = rows.length, k = 0, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function done() { var y = document.getElementById('yusho'), a = document.getElementById('ato'); if (y) y.style.visibility = ''; if (a) a.style.visibility = ''; if (!quiet) { oto('win'); if (!still) kami(); } }
+    function done() { var y = document.getElementById('yusho'), a = document.getElementById('ato'); if (y) y.style.visibility = ''; if (a) a.style.visibility = ''; if (!quiet) { oto('win'); koe('yusho', 0.5); if (!still) kami(); } }
     function reveal() {
       if (k >= n) return done();
       var row = rows[n - 1 - k], top = n - 1 - k === 0 || row.classList.contains('ichi');

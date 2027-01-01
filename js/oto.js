@@ -36,7 +36,7 @@
     o.connect(g); g.connect(bus || out); if (rev) send(g, rev); o.start(t); o.stop(t + dur + 0.05);
   }
   /* 音ごとの 大きさ。2027-01-02 に 1つずつ 測って そろえた(音楽より はっきり 前に出る・割れない)。数は tools/oto.py で 測り直せる */
-  var bus = null, BIG = { yoi: 4, hajime: 3, touch: 6, deal: 6, flip: 6, reveal: 5, hint: 5, slap: 4, fly: 7, pile: 7, miss: 3.6, sweep: 6, gold: 1.5, fin: 1.3, hazumi: 4, furi: 12, mochi: 3.4, pick: 4, biri: 3.6, count: 7, tap: 6, back: 5, go: 2.4, next: 2.4, rank: 2.4, drum: 1.6, win: 1.8, taiko: 2.6 };
+  var bus = null, BIG = { yoi: 4, hajime: 3, touch: 6, deal: 6, flip: 6, reveal: 5, hint: 5, slap: 4, fly: 7, pile: 7, miss: 3.6, sweep: 6, gold: 1.5, fin: 1.3, hazumi: 4, furi: 12, mochi: 3.4, pick: 4, biri: 3.6, count: 7, ima: 2.6, tap: 6, back: 5, go: 2.4, next: 2.4, rank: 2.4, drum: 1.6, win: 1.8, taiko: 2.6 };
   function play(list, name, x, y) { if (!list[name] || !ctx()) return; bus = ac.createGain(); bus.gain.value = BIG[name] || 2; bus.connect(out); try { list[name](x, y); } finally { bus = null; } }
   function send(g, v) { var w = ac.createGain(); w.gain.value = v * (bus ? bus.gain.value : 1); g.connect(w); w.connect(wet); }
   var nbuf = null;
@@ -73,6 +73,7 @@
   function note(i) { return SCALE[Math.max(0, Math.min(SCALE.length - 1, i))]; }
   function koto(f, v, at, L) { tone('triangle', f * 1.012, f, L || 0.5, v, at || 0, 0.002, 0.6); tone('sine', f * 2, f * 2, (L || 0.5) * 0.5, v * 0.35, at || 0, 0.002, 0.6); tone('sawtooth', f * 3, f * 3, 0.03, v * 0.18, at || 0, 0.001); }
   var FX = {
+    ima: function () { koto(1318.5, 0.1, 0, 0.16); koto(1760, 0.07, 0.03, 0.2); },   // いま!(ボタンが 光った)
     hazumi: function () { tone('triangle', 520, 780, 0.06, 0.12); noise(0.02, 0.08, 0, 2600, 1.5); },   // 札が ぴょん
     yoi: function () { chon(0.8); chon(0.5, 0.42); chon(0.35, 0.62); },                       // よーい
     hajime: function () { don(1.1); chon(1, 0.0); koto(784, 0.14, 0.02); koto(1046, 0.14, 0.08); },   // はじめ!
@@ -122,6 +123,16 @@
   }
   function duck(v, sec) { if (!ac || !mus || !src) return; var t = ac.currentTime; try { mus.gain.cancelScheduledValues(t); mus.gain.setTargetAtTime(v, t, 0.015); mus.gain.setTargetAtTime(1, t + (sec || 0.2), 0.12); } catch (e) {} }   // 大きい音の時だけ 音楽を 少し下げる
 
+  /* ---------- 声(読み上げ・ほめる・説明)。koe/koe.m4a の 1本に 全部つないである。表の数は [はじまり, 長さ](秒) ---------- */
+  /*KOE*/var KOE = {"c0":[0.1,0.721],"c1":[0.941,0.879],"c2":[1.94,0.888],"c3":[2.949,0.593],"c4":[3.662,0.717],"c5":[4.499,0.746],"c6":[5.365,0.678],"c7":[6.163,0.553],"c8":[6.836,0.794],"c9":[7.749,0.794],"c10":[8.663,0.904],"c11":[9.687,0.921],"c12":[10.728,0.543],"c13":[11.391,0.525],"c14":[12.036,0.452],"c16":[12.608,0.568],"c17":[13.295,0.694],"c18":[14.11,0.826],"c19":[15.056,0.747],"c20":[15.922,0.513],"c21":[16.555,0.588],"c22":[17.263,0.842],"c23":[18.226,0.594],"yoi":[18.939,0.835],"hajime":[19.895,0.647],"h0":[20.662,1.308],"h1":[22.09,0.993],"h2":[23.203,0.778],"h3":[24.101,0.812],"omigoto":[25.033,0.91],"miss":[26.063,0.606],"saigo":[26.79,1.432],"i_karuta":[28.341,1.786],"i_joya":[30.247,2.027],"i_tako":[32.394,4.633],"i_mochi":[37.148,3.011],"owari":[40.279,2.334],"tsugi":[42.732,1.288],"kekka":[44.14,0.933],"yusho":[45.193,1.529],"ochita":[46.842,1.75],"pittari":[48.713,0.816],"biri":[49.649,1.178],"sorotta":[50.947,1.418],"t_joya":[52.485,1.065],"t_tako":[53.67,1.77],"t_mochi":[55.56,1.274],"t_karuta":[56.953,1.028],"iioto":[58.101,0.984],"oshii":[59.205,1.031],"kansei":[60.356,1.873],"fukuranda":[62.349,1.869],"takai":[64.338,1.048],"ato10":[65.506,1.082],"sugoi":[66.708,1.47],"shinkiroku":[68.298,0.929],"taikai":[69.346,2.031]};/*KOE*/
+  var vb = null, vp = null, vs = null, vwant = null;
+  function koeLoad() { if (vb) return Promise.resolve(vb); if (vp) return vp; if (!ctx()) return Promise.reject(); return (vp = fetch('koe/koe.m4a').then(function (r) { if (!r.ok) throw new Error('koe'); return r.arrayBuffer(); }).then(function (a) { return new Promise(function (ok, ng) { ac.decodeAudioData(a, ok, ng); }); }).then(function (b) { vb = b; return b; }, function (e) { vp = null; throw e; })); }
+  function koe(id, at) {   // 声は いつも 1人分だけ(前の声は 止める)。間に合わなかった 古い声は 言わない
+    var K = KOE[id]; damare(); if (!K || !on || !ctx()) return; var tk = vwant = {}, t0 = ac.currentTime + (at || 0);
+    koeLoad().then(function (b) { if (vwant !== tk || !on || ac.currentTime > t0 + 0.5) return; var n = ac.createBufferSource(), g = ac.createGain(), t = Math.max(ac.currentTime, t0); n.buffer = b; g.gain.value = 1.5; n.connect(g); g.connect(out); n.start(t, K[0], K[1]); vs = { n: n, g: g }; duck(0.38, K[1] + (t - ac.currentTime)); }).catch(function () {});
+  }
+  function damare() { vwant = null; if (!vs) return; var s = vs; vs = null; try { s.g.gain.setTargetAtTime(0, ac.currentTime, 0.015); s.n.stop(ac.currentTime + 0.08); } catch (e) {} }
+
   var GAME = {
     joya: function (what, n) { if (what === 'add') { if (n > 0) { duck(n >= 7 ? 0.25 : 0.5, 0.9); bell(n / 9); } else { noise(0.22, 0.14, 0, 900, 0.5); tone('sine', 300, 120, 0.2, 0.06); } } },
     tako: function () {},      // 取った音は ゲームの中で fx('pick') を 呼ぶ
@@ -130,8 +141,9 @@
   };
   window.OTO = {
     get on() { return on; },
-    set: function (v) { on = !!v; try { localStorage.setItem('oshogatsu-oto', on ? '1' : '0'); } catch (e) {} if (on) { ctx(); UI.tap(); if (want) bgm(want); } else halt(0.2); },
+    set: function (v) { on = !!v; try { localStorage.setItem('oshogatsu-oto', on ? '1' : '0'); } catch (e) {} if (on) { ctx(); UI.tap(); if (want) bgm(want); } else { halt(0.2); damare(); } },
     fx: function (name, x, y) { try { if (on) play(FX, name, x, y); } catch (e) {} },
+    koe: function (id, at) { try { koe(id, at); } catch (e) {} }, damare: function () { damare(); }, koeLoad: function () { try { koeLoad().catch(function () {}); } catch (e) {} }, koeNagasa: function (id) { return KOE[id] ? KOE[id][1] : 0; },
     bgm: function (name) { try { bgm(name); } catch (e) {} }, duck: function (v, s) { duck(v, s); }, get now() { return now; },
     ui: function (name) { try { if (on) play(UI, name); } catch (e) {} },
     game: function (id, what, n) {

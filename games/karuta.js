@@ -4,7 +4,8 @@
    ・読み札が めくれて 言葉が出る → 同じ絵の札を タップ。早いほど 高い点(1枚 100点から 少しずつ下がる)。
    ・1回戦 6枚・2回戦 9枚・3回戦 12枚。5枚ずつ 取って 全部で 15枚。さいごの1枚は 金の札で 点が2倍。
    ・まちがえると お手つき −20。れんぞくで取ると おまけ点。
-   ・読めない子のために、1.6秒たつと 読み札に 絵が出る。6秒たつと 正しい札が ぴょこぴょこ はねる。
+   ・★ 絵だけで 遊べる(ノブさん 2027-01-02「幼稚園児でも できる形。絵を 全面的に。絵だけでも 遊べる かるたに」):
+     読み札には はじめから 大きな絵。名前は 小さく そえて、声(イレブンラボ)で 読み上げる。3.5秒たつと 正しい札が はねて 指が さす。
    ・札の並びは 1人ずつ ちがう(見ていた人が 覚えて 有利にならないように。taikai.js の play)。
    軽くする工夫: 絵札24枚は 1枚の絵(img/karuta.webp)。影は ぼかした丸を まとめて1回で描く。光の計算は いちばん軽い種類。
    ===================================================================== */
@@ -12,7 +13,7 @@
   'use strict';
   var CARDS = 'ふじさん はつひので かがみもち みかん だるま ししまい こま たこ はごいた かどまつ おとしだま まねきねこ つる かめ たい えび うめ ひつじ おぞうに おせち こばん とりい ゆきだるま かね'.split(' ');
   var YASUMI = { 15: 1 };   // 使わない絵(えび: ハサミがあって ザリガニに見えた)
-  var WAVES = [6, 9, 12], TAKE = 5, ALL = WAVES.length * TAKE, SEC = 240, MISS = -20, HELP = 1.6, HINT = 6;
+  var WAVES = [6, 9, 12], TAKE = 5, ALL = WAVES.length * TAKE, SEC = 240, MISS = -10, HINT = 3.5;
   var CW = 1, CH = 1.32, GX = 1.2, GZ = 1.5, Z0 = -1.78;   // 札の大きさと 並べる間(Z0: おくの はし)
   var COLS = [2, 3, 3], BIG = [1.34, 1, 1];   // 1回戦は 2列で 大きな札(はじめての人に やさしく)
   var st = null, S = null, o = null, T = null;
@@ -69,8 +70,8 @@
     var sg = new T.PlaneGeometry(1, 1); sg.rotateX(-PI / 2); var shT = G.tex(64, 64, function (x) { var g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.62)'); g.addColorStop(0.55, 'rgba(0,0,0,.36)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
     o.shade = new T.InstancedMesh(sg, new T.MeshBasicMaterial({ map: shT, transparent: true, depthWrite: false, color: '#000000' }), 14); o.shade.frustumCulled = false; sc.add(o.shade);
     /* 読み札: 1枚の板。言葉は 平らな絵に書いて はる */
-    o.yc = document.createElement('canvas'); o.yc.width = 1024; o.yc.height = 340; o.yt = new T.CanvasTexture(o.yc); o.yt.colorSpace = T.SRGBColorSpace; o.yt.anisotropy = 4;
-    var yw = 3.86, yh = yw * 340 / 1024, ys = round(yw, yh, 0.12), yf = new T.ShapeGeometry(ys, 5), yp = yf.attributes.position, yu = yf.attributes.uv; for (i = 0; i < yp.count; i++) yu.setXY(i, yp.getX(i) / yw + 0.5, yp.getY(i) / yh + 0.5); yf.translate(0, 0, 0.003);
+    o.yc = document.createElement('canvas'); o.yc.width = 1024; o.yc.height = 500; o.yt = new T.CanvasTexture(o.yc); o.yt.colorSpace = T.SRGBColorSpace; o.yt.anisotropy = 4;
+    var yw = 3.5, yh = yw * 500 / 1024, ys = round(yw, yh, 0.12), yf = new T.ShapeGeometry(ys, 5), yp = yf.attributes.position, yu = yf.attributes.uv; for (i = 0; i < yp.count; i++) yu.setXY(i, yp.getX(i) / yw + 0.5, yp.getY(i) / yh + 0.5); yf.translate(0, 0, 0.003);
     var yb = new T.ExtrudeGeometry(ys, { depth: 0.07, bevelEnabled: false, curveSegments: 4 }); yb.translate(0, 0, -0.07);
     o.yomi = new T.Group(); o.yomi.add(new T.Mesh(yb, new T.MeshLambertMaterial({ color: '#8a1f16' })), new T.Mesh(yf, new T.MeshBasicMaterial({ map: o.yt, toneMapped: false }))); o.yomi.position.set(0, 0.24 + yh / 2, -2.42); sc.add(o.yomi); o.yh = yh; o.yw = yw;
     /* 輪(たたいた所に 広がる)・札のうしろの光・金のこな */
@@ -101,15 +102,15 @@
 
   /* ================= 読み札に書く ================= */
   function yomi(s, kind, pic) {
-    var x = o.yc.getContext('2d'), W = 1024, H = 340, gold = kind === 'gold', g = x.createLinearGradient(0, 0, W, H), F = o.k.FONT;
+    var x = o.yc.getContext('2d'), W = 1024, H = 500, gold = kind === 'gold', g = x.createLinearGradient(0, 0, W, H), F = o.k.FONT;
     if (gold) { g.addColorStop(0, '#ffe9a0'); g.addColorStop(0.45, '#fff8dc'); g.addColorStop(0.6, '#f7cf5a'); g.addColorStop(1, '#ffe9a0'); } else { g.addColorStop(0, '#fffdf4'); g.addColorStop(1, '#fff1d6'); }
     x.fillStyle = g; x.fillRect(0, 0, W, H); x.strokeStyle = gold ? '#c9861a' : '#d8392b'; x.lineWidth = 12; rr(x, 16, 16, W - 32, H - 32, 26); x.stroke(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
-    if (kind === 'msg') { x.font = '96px ' + F; x.fillStyle = '#a92419'; x.fillText(s, W / 2, H / 2 + 6); o.yt.needsUpdate = true; return; }
-    var cx = pic >= 0 ? 660 : 512, ww = pic >= 0 ? 640 : 930, fs = Math.min(pic >= 0 ? 176 : 196, ww / s.length * 1.02); x.font = fs + 'px ' + F;
+    if (kind === 'msg') { x.font = Math.min(128, 860 / s.length) + 'px ' + F; x.fillStyle = '#a92419'; x.fillText(s, W / 2, H / 2 + 6); o.yt.needsUpdate = true; return; }
+    var cx = 762, ww = 420, fs = Math.min(150, ww / s.length * 1.02); x.font = fs + 'px ' + F;
     var wd = x.measureText(s).width; if (wd > ww) { fs *= ww / wd; x.font = fs + 'px ' + F; wd = ww; }
     /* 頭の1文字だけ 赤(札の丸の中の字と 同じ) */
     x.textAlign = 'left'; var x0 = cx - wd / 2, w1 = x.measureText(s[0]).width; x.fillStyle = '#d8392b'; x.fillText(s[0], x0, H / 2 + 8); x.fillStyle = '#3d2017'; x.fillText(s.slice(1), x0 + w1, H / 2 + 8);
-    if (pic >= 0 && o.at.image) { var c = pic % 6, r = Math.floor(pic / 6); x.save(); rr(x, 58, 42, 256, 256, 30); x.clip(); x.drawImage(o.at.image, c * 300 + 20, r * 396 + 112, 260, 262, 58, 42, 256, 256); x.restore(); x.lineWidth = 7; x.strokeStyle = gold ? '#c9861a' : '#eab84a'; rr(x, 58, 42, 256, 256, 30); x.stroke(); }
+    if (o.at.image) { var c = pic % 6, r = Math.floor(pic / 6), pw = 486, ph = 436; x.save(); rr(x, 34, 32, pw, ph, 30); x.clip(); x.drawImage(o.at.image, c * 300 + 19, r * 396 + 130, 2, 200, 34, 32, pw, ph); x.drawImage(o.at.image, c * 300 + 17, r * 396 + 99, 266, 272, 34 + (pw - 426) / 2, 32, 426, 436); x.restore(); x.lineWidth = 9; x.strokeStyle = gold ? '#c9861a' : '#eab84a'; rr(x, 34, 32, pw, ph, 30); x.stroke(); }
     o.yt.needsUpdate = true;
   }
   function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
@@ -124,10 +125,11 @@
     o.pile.forEach(function (g) { g.visible = false; }); o.glow.material.opacity = 0; o.hint.material.opacity = 0; o.rings.forEach(function (m) { m.visible = false; }); lay(0, true); yomi('よみふだ', 'msg');
   }
   function go(ph) { st.ph = ph; st.t = 0; }
-  function deal(k) { lay(st.w, false); go('deal'); yomi((st.w + 1) + '回戦  ' + WAVES[st.w] + '枚', 'msg'); st.flip = 0; st.fl = null; }
+  function deal(k) { lay(st.w, false); go('deal'); yomi((st.w + 1) + 'かいせん', 'msg'); st.flip = 0; st.fl = null; }
   function call(k) {   // 次の言葉を めくる
-    st.gold = st.n === ALL - 1; st.ans = st.L[st.w].ans[st.i]; go('flip'); st.flip = 0; st.missNow = 0; st.fl = function () { yomi(CARDS[st.ans], st.gold ? 'gold' : '', -1); }; k.oto('flip'); k.combo((st.streak > 1 ? '🔥' + st.streak + '　' : '') + (st.n + 1) + ' / ' + ALL);
+    st.gold = st.n === ALL - 1; st.ans = st.L[st.w].ans[st.i]; go('flip'); st.flip = 0; st.missNow = 0; st.fl = function () { yomi(CARDS[st.ans], st.gold ? 'gold' : '', st.ans); }; k.oto('flip'); k.combo((st.streak > 1 ? '🔥' + st.streak + '　' : '') + (st.n + 1) + ' / ' + ALL);
   }
+  function hintAt() { return st.n === 0 ? 1.5 : HINT; }   // はじめの1枚は すぐ 指で 教える
   function card(id) { for (var i = 0; i < st.cs.length; i++) if (st.cs[i].id === id) return st.cs[i]; return null; }
   function scr(c) { return S.proj({ x: c.x, y: c.y + 0.05, z: c.z }, o.k); }   // 札の まん中の 画面の場所
   function pick(k, p) {   // さわった所に いちばん近い札(少し外れても 取れる)
@@ -145,7 +147,7 @@
     if (st.lock > 0) return;
     var q = scr(c), x = q[0] / k.W, y = q[1] / k.H;
     if (c.id !== st.ans) {   // お手つき
-      c.wig = 0; st.miss++; st.missNow++; st.streak = 0; st.lock = 0.3; k.add(MISS); k.fx(x, y - 0.03, 'お手つき ' + MISS, '#ffd0c8', 0); k.flash('220,40,30', 0.55); k.shake(0.5); k.oto('miss'); k.buzz([30, 40, 30]); k.combo((st.n + 1) + ' / ' + ALL); return;
+      c.wig = 0; st.miss++; st.missNow++; st.streak = 0; st.lock = 0.3; k.add(MISS); k.fx(x, y - 0.03, 'あれれ? ' + MISS, '#ffd0c8', 1); k.koe('miss'); k.flash('220,40,30', 0.55); k.shake(0.5); k.oto('miss'); k.buzz([30, 40, 30]); k.combo((st.n + 1) + ' / ' + ALL); return;
     }
     var t = st.t, pt = point(t), tier = t < 1.05 ? 3 : t < 1.9 ? 2 : t < 3.4 ? 1 : 0; st.streak++; st.best = Math.max(st.best, st.streak); var bo = Math.min(20, (st.streak - 1) * 2), sum = (pt + bo) * (st.gold ? 2 : 1); st.times.push(t); st.n++; st.i++;
     k.add(sum); c.st = 'take'; c.t = 0; c.y = 0.02; c.sx = c.x; c.sz = c.z; c.no = st.n - 1; st.got.push(c); st.tk = c;
@@ -153,7 +155,7 @@
     k.stop(st.gold ? 0.13 : tier >= 3 ? 0.07 : 0.05); k.shake(st.gold ? 1.3 : tier >= 3 ? 0.9 : 0.55); k.buzz(st.gold ? [25, 30, 60] : 22); o.punch = 1; ring(c, tier + (st.gold ? 2 : 0)); ripple(c, 2.4 + tier * 0.5);
     k.ripple(x, y, '255,240,180', 1.7); k.spark(x, y, 9 + tier * 6 + (st.gold ? 22 : 0), { speed: 250 + tier * 70, size: 7 + tier * 1.3 }); k.spark(x, y, 7, { kind: 'dot', speed: 190, size: 5, colors: ['#fff6dc', '#f3dcae'], life: 0.4, grav: 60 });
     if (window.OTO) window.OTO.duck(0.45, 0.16); k.oto('slap', st.streak, st.gold ? 3 : tier);
-    k.fx(x, y + 0.012, st.gold ? 'お見事!!' : ['とれた!', 'いいね!', 'はやい!', '神ワザ!!'][tier], ['#ffffff', '#d6f5c8', '#ffe27a', '#ffd23f'][tier], st.gold ? 2 : tier >= 2 ? 1 : 0); k.fx(x, y + 0.068, '+' + sum, '#ffffff', 1);
+    k.fx(x, y + 0.012, st.gold ? 'おみごと!!' : ['とれた!', 'いいね!', 'はやい!', 'すごい!!'][tier], ['#ffffff', '#d6f5c8', '#ffe27a', '#ffd23f'][tier], st.gold ? 2 : tier >= 2 ? 1 : 0); k.fx(x, y + 0.068, '+' + sum, '#ffffff', 1);
     k.combo((st.streak > 1 ? '🔥' + st.streak + '　' : '') + st.n + ' / ' + ALL); if (st.streak === 5 || st.streak === 10 || st.streak === 15) { k.flash('255,214,110', 1); k.fx(0.5, 0.3, st.streak + 'れんぞく!', '#ffe27a', 1); }
     go('got'); st.hint = 0;
   }
@@ -161,18 +163,18 @@
   function step(k, dt) {
     st.t += dt; st.lock = Math.max(0, (st.lock || 0) - dt);
     if (st.ph === 'deal') { if (st.t > 0.35 + st.cs.length * 0.07 + 0.42) call(k); }
-    else if (st.ph === 'flip') { if (st.flip > 0.26) { go('read'); k.oto('reveal'); st.pic = false; st.hinted = false; } }
+    else if (st.ph === 'flip') { if (st.flip > 0.26) { go('read'); k.oto('reveal'); k.koe('c' + st.ans); st.say = 0; st.hinted = false; } }
     else if (st.ph === 'read') {
-      if (!st.pic && st.t > HELP) { st.pic = true; yomi(CARDS[st.ans], st.gold ? 'gold' : '', st.ans); o.yp = 1; }
-      if (st.t > HINT && (!st.hinted || st.t - st.hinted > 1.1)) { st.hinted = st.t; var c = card(st.ans); if (c && c.y < 0.01) { c.vy = 2.6; k.oto('hint'); } }
+      if (st.t > (st.say + 1) * 3.2 && st.say < 4) { st.say++; k.koe('c' + st.ans); o.yp = 1; }   // もう一度 読む
+      if (st.t > hintAt() && (!st.hinted || st.t - st.hinted > 1.1)) { st.hinted = st.t; var c = card(st.ans); if (c && c.y < 0.01) { c.vy = 2.6; k.oto('hint'); } }
     }
     else if (st.ph === 'got') {
-      if (st.n >= ALL) { if (st.t > 0.95) { go('fin'); k.oto('fin'); yomi('ぜんぶ 取れた!', 'msg'); k.flash('255,224,130', 1.2); for (var i = 0; i < 5; i++) k.spark(0.1 + i * 0.2, 0.28, 11, { kind: i % 2 ? 'petal' : 'star', colors: ['#ffc4d4', '#fff3b0', '#ffd23f', '#ff8a7a'], speed: 330, life: 1.3, size: 9, grav: 260 }); sweep(); } }
-      else if (st.i >= TAKE) { if (st.t > 0.62) { go('sweep'); sweep(); k.oto('sweep'); } }
-      else if (st.n === ALL - 1) { if (st.t > 0.55) { go('gold'); k.oto('gold'); k.flash('255,210,90', 1); yomi('さいごの1枚! 2倍', 'msg'); k.fx(0.5, 0.36, '大一番! 点が2倍', '#ffe27a', 1); } }
+      if (st.n >= ALL) { if (st.t > 0.95) { go('fin'); k.oto('fin'); yomi('ぜんぶ とれた!', 'msg'); k.koe('omigoto'); k.flash('255,224,130', 1.2); for (var i = 0; i < 5; i++) k.spark(0.1 + i * 0.2, 0.28, 11, { kind: i % 2 ? 'petal' : 'star', colors: ['#ffc4d4', '#fff3b0', '#ffd23f', '#ff8a7a'], speed: 330, life: 1.3, size: 9, grav: 260 }); sweep(); } }
+      else if (st.i >= TAKE) { if (st.t > 0.62) { go('sweep'); sweep(); k.oto('sweep'); k.koe(st.miss ? 'h2' : 'h' + st.w * 1); } }
+      else if (st.n === ALL - 1) { if (st.t > 0.55) { go('gold'); k.oto('gold'); k.flash('255,210,90', 1); yomi('さいごの 1まい!', 'msg'); k.fx(0.5, 0.36, 'てんが 2ばい!', '#ffe27a', 1); k.koe('saigo', 0.15); } }
       else if (st.t > 0.4) call(k);
     }
-    else if (st.ph === 'gold') { if (st.t > 1.15) call(k); }
+    else if (st.ph === 'gold') { if (st.t > 1.75) call(k); }
     else if (st.ph === 'sweep') { if (st.t > 0.5) { st.w++; st.i = 0; deal(k); } }
     else if (st.ph === 'fin') { if (st.t > 1.7) { st.ph = 'end'; k.end(); } }
   }
@@ -214,31 +216,36 @@
     /* 輪 */
     o.rings.forEach(function (m, n) { if (!m.visible) return; m.userData.t += dt; var u = m.userData.t / 0.42; if (u < 0) { m.scale.setScalar(0.01); return; } if (u >= 1) { m.visible = false; return; } var e = 1 - Math.pow(1 - u, 2.4); m.scale.setScalar(0.5 + e * (1.15 + m.userData.b * 0.28 + n * 0.3)); m.material.opacity = (1 - u) * 0.85; });
     /* 6秒たったら 正しい札が 光る */
-    var hc = st.ph === 'read' && st.t > HINT ? card(st.ans) : null; o.hint.material.opacity += ((hc ? 0.5 + Math.sin(st.t * 7) * 0.25 : 0) - o.hint.material.opacity) * Math.min(1, dt * 10); if (hc) o.hint.position.set(hc.x, 0.3, hc.z);
+    var hc = st.ph === 'read' && st.t > hintAt() ? card(st.ans) : null; o.hint.material.opacity += ((hc ? 0.5 + Math.sin(st.t * 7) * 0.25 : 0) - o.hint.material.opacity) * Math.min(1, dt * 10); if (hc) o.hint.position.set(hc.x, 0.3, hc.z);
     for (i = 0; i < o.petN; i++) { var P = o.petP[i], tt = st.age + P[3]; P[1] -= dt * 0.42; P[0] += Math.sin(tt * 1.3) * dt * 0.35; if (P[1] < 0.03) { P[1] = 4.6; P[0] = Math.random() * 7 - 3.5; } o.E.set(tt * 1.7, tt, tt * 0.7); M.makeRotationFromEuler(o.E); M.setPosition(P[0], P[1], P[2] * 0.5 - 2.6); o.pet.setMatrixAt(i, M); } o.pet.instanceMatrix.needsUpdate = true;
   }
 
   window.IZGAME.register({
     id: 'karuta', title: '⚡ かるた早取り', sec: SEC, noRipple: false,
     maxScore: function () { var s = 0; for (var i = 0; i < ALL; i++) s += (100 + Math.min(20, i * 2)) * (i === ALL - 1 ? 2 : 1); return s; },
-    intro: function () { return '<p>読み札と <b>おなじ絵を タップ!</b><br><b>早いほど 高い点</b>。ぜんぶで 15枚。</p><div class="izg-leg"><div class="g"><span>⚡ すぐ取れたら <b class="k">+100</b><br>さいごの1枚は <b class="k">点が2倍</b></span></div><div class="b"><span>✋ まちがえると お手つき <b>−20</b></span></div></div>'; },
+    intro: function () {
+      function f(id, x, y, w, cls) { return '<i class="izd-f ' + (cls || '') + '" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + w * 1.32 + 'px;background-position:' + id % 6 * 20 + '% ' + Math.floor(id / 6) * 33.333 + '%"></i>'; }
+      return '<style>.izk .w{position:absolute;left:50%;top:0;width:280px;height:100%;margin-left:-140px}.izk .y{position:absolute;left:84px;top:8px;width:112px;height:92px;background:#fffaf0;border:4px solid #f3b73b;border-radius:12px}.izk .p{animation:izkp 2.8s infinite}@keyframes izkp{0%,52%{transform:none}60%,90%{transform:translateY(-10px) scale(1.14);box-shadow:0 0 0 5px #ffe27a,0 0 22px 6px #ffe27a}100%{transform:none}}.izk .izd-y{top:72%}</style>' +
+        '<div class="izd izk"><div class="w"><span class="y"></span>' + f(3, 110, 13, 60) + f(4, 22, 112, 68) + f(3, 106, 112, 68, 'p') + f(0, 190, 112, 68) + '<span class="izd-o" style="left:112px;top:122px;font-size:58px;line-height:1">⭕</span></div><span class="izd-y">👆</span></div><p class="izd-t">おなじ えを タッチ!</p><p class="izd-s">はやいほど いい てん</p>';
+    },
+    hoshi: function () { var n = st.times.length || 1, a = st.times.reduce(function (x, y) { return x + y; }, 0) / n; return a < 2 && st.miss < 4 ? 3 : a < 3.5 ? 2 : 1; },
     init: function (k) { build(k); reset('0'); pose(k, 0); try { document.fonts.load('40px OsG', 'よみふだ').then(function () { if (S && st && st.ph === 'idle') { yomi('よみふだ', 'msg'); redraw(); } }, function () {}); } catch (e) {} },
     resize: function (k) { if (S) { S.resize(k); pose(k, 0); } },
-    start: function (k, seed) { reset(seed); st.cs.forEach(function (c) { c.st = 'gone'; o.tb[c.i].visible = false; }); st.cs = []; go('wait'); yomi('1回戦  6枚', 'msg'); k.combo('1 / ' + ALL); pose(k, 0); if (window.__izgDebug) { window.__izgDebug.karuta = st; st.at = function (id) { var c = card(id == null ? st.ans : id), q = scr(c); return [q[0] / k.W, q[1] / k.H]; }; } },
+    start: function (k, seed) { reset(seed); st.cs.forEach(function (c) { c.st = 'gone'; o.tb[c.i].visible = false; }); st.cs = []; go('wait'); yomi('1かいせん', 'msg'); k.combo('1 / ' + ALL); pose(k, 0); if (window.__izgDebug) { window.__izgDebug.karuta = st; st.at = function (id) { var c = card(id == null ? st.ans : id), q = scr(c); return [q[0] / k.W, q[1] / k.H]; }; } },
     idle: function (k, dt) { if (st.ph === 'wait' && k.yoi < 1.0) deal(k); st.t += dt; pose(k, dt); camera(dt); },   // 「よーい…」の間に 札が 配られる
     update: function (k, dt) { if (!o.ready && st.ph === 'deal' && o.hold < 6) { o.hold += dt; return; } step(k, dt); if (k.phase !== 'play') return; pose(k, dt); camera(dt); },
     draw: function (k, g, W, H) {
       g.clearRect(-20, -20, W + 40, H + 40); if (!S) return; S.render();
       if (st.ph === 'read' || st.ph === 'got') {   // 点の のこり(金の帯)。読み札の すぐ下
         var a = S.proj({ x: -o.yw / 2 + 0.1, y: 0.13, z: -2.2 }, k), b = S.proj({ x: o.yw / 2 - 0.1, y: 0.13, z: -2.2 }, k), t = st.ph === 'read' ? st.t : st.times[st.times.length - 1], u = (point(t) - 10) / 90, h = Math.max(7, W * 0.021); g.fillStyle = 'rgba(40,10,8,.75)'; bar(g, a[0] - 3, a[1] - 3, b[0] - a[0] + 6, h + 6); g.fillStyle = u > 0.66 ? '#ffd23f' : u > 0.33 ? '#ff9d3c' : '#f2593f'; if (u > 0.02) bar(g, a[0], a[1], (b[0] - a[0]) * u, h);
-        if (st.ph === 'read' && st.n === 0) { var y = H - 27 + Math.sin(st.t * 7) * 3; k.moji(g, '👆 おなじ絵を タップ!', (W + 96) / 2, y, Math.min(23, (W - 110) / 11.5), '#ffffff', 'rgba(70,16,12,.92)', 6); }
+        var hc = st.ph === 'read' && st.t > hintAt() ? card(st.ans) : null; if (hc) { var q = S.proj({ x: hc.x + 0.12 * hc.b, y: 0, z: hc.z + CH * 0.42 * hc.b }, k); k.emoji(g, '👆', q[0], q[1] + 10 + Math.sin(st.t * 9) * 8, Math.min(74, W * 0.17)); }   // 正しい札を 指が さす
       }
     },
     pointer: function (k, p, type) { if (type === 'down' && k.phase === 'play') tap(k, p); },
     stop: function () { if (S) { o.faceG.forEach(function (g) { g.dispose(); }); S.stop(); } S = o = st = null; },
     result: function (k) {
       var n = st.times.length || 1, a = st.times.reduce(function (x, y) { return x + y; }, 0) / n;
-      return '<b class="k">' + (a < 1.1 ? '🏆 かるたの神さま!' : a < 1.5 ? '⚡ いなずま名人!' : a < 2.1 ? 'かるた名人!' : a < 3 ? 'いい手さばき!' : 'ゆっくり 味わう達人!') + '</b><br>1枚 平均 <b>' + a.toFixed(2) + '秒</b><br>さいこう ' + st.best + 'れんぞく ・ お手つき ' + st.miss + '回';
+      return '<b class="k">' + (a < 1.1 ? '🏆 かるたの神さま!' : a < 1.5 ? '⚡ いなずま めいじん!' : a < 2.1 ? 'かるた めいじん!' : a < 3 ? 'とっても じょうず!' : 'ぜんぶ とれたね!') + '</b><br>1まい <b>' + a.toFixed(2) + 'びょう</b> ・ れんぞく ' + st.best;
     }
   });
   function bar(g, x, y, w, h) { var r = Math.min(h / 2, w / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill(); }

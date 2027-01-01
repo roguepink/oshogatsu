@@ -99,6 +99,15 @@
     '#izg .izg-no{background:#f3e2c6;color:#7a5a42;box-shadow:0 5px 0 #dcc39c}#izg .izg-no:active{transform:translateY(4px);box-shadow:0 1px 0 #dcc39c}',
     '#izg .izg-x{position:absolute;z-index:2;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:rgba(36,19,48,.72);color:#fff3dc;padding:7px 13px;font-size:13px;border-radius:99px;border:1.5px solid rgba(255,243,220,.4)}',
     '#izg .izg-res{color:#2f7d5c;font-size:18px}',
+    '#izg .izg-hoshi{line-height:1;margin:2px 0 4px}#izg .izg-hoshi i{font-style:normal;font-size:52px;color:#eadcc4;margin:0 3px;display:inline-block}#izg .izg-hoshi i.on{color:#ffbe1a;text-shadow:0 3px 0 #d98a00;animation:izghoshi .5s cubic-bezier(.2,1.7,.4,1) both}@keyframes izghoshi{from{transform:scale(0) rotate(-90deg)}to{transform:none}}',
+    /* あそびかたの 動く絵(字が 読めなくても わかる) */
+    '#izg .izd{position:relative;height:214px;margin:6px 0 8px;border-radius:20px;overflow:hidden;background:#c42a20;box-shadow:inset 0 0 0 4px #f3b73b;cursor:pointer}#izg .izd *{box-sizing:border-box}',
+    '#izg .izd-koe{position:absolute;right:8px;top:8px;padding:0;width:44px;height:44px;border-radius:50%;background:#fffaf0;font-size:22px;box-shadow:0 3px 0 rgba(0,0,0,.3)}',
+    '#izg .izd-f{position:absolute;display:block;background:url("' + (window.IZGAME_BASE || '') + 'img/karuta.webp") 0 0/600% 400%;border-radius:9px;box-shadow:0 3px 0 rgba(0,0,0,.28)}',
+    '#izg .izd-y{position:absolute;left:50%;top:60%;font-size:50px;line-height:1;z-index:5;animation:izdy 2.8s infinite}@keyframes izdy{0%,12%{transform:translate(70px,60px)}42%,48%{transform:translate(-22px,0)}54%{transform:translate(-22px,-5px) scale(.82)}62%,84%{transform:translate(-22px,4px)}100%{transform:translate(70px,60px)}}',
+    '#izg .izd-o{position:absolute;z-index:4;animation:izdo 2.8s infinite}@keyframes izdo{0%,53%{transform:scale(0);opacity:0}62%{transform:scale(1.25);opacity:1}70%,88%{transform:scale(1);opacity:1}96%,100%{transform:scale(1);opacity:0}}',
+    '@media (max-width:360px){#izg .izd .w{transform:scale(.86);transform-origin:50% 10%}}',
+    '#izg .izg-panel p.izd-t{font-size:22px;color:#a92419;margin:2px 0 0;line-height:1.4}#izg .izg-panel p.izd-s{font-size:14px;color:#8a6a50;margin:2px 0 0}',
     '#izg .izg-wait{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font-size:18px;opacity:.85}'
   ].join('\n');
   document.head.appendChild(css);
@@ -107,6 +116,22 @@
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   var FONT = '"OsG","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif', YOI = 1.35;
   function oto(a, b, c) { try { if (window.OTO) window.OTO.fx(a, b, c); } catch (e) {} }
+  function koe(id, at) { try { if (window.OTO) window.OTO.koe(id, at); } catch (e) {} }
+  /* ★ 大きな「タッチ」ボタン(ノブさん 2027-01-02「どこで ボタンを押したらいいのか よくわからない」)
+     near: 0〜1(まわりの 金の帯が のびて、いっぱいで ちょうど)。hot: いま押す時 → 金色に光って 指が おす。画面の どこを さわっても よい */
+  function botan(x, W, H, near, hot, t, label) {
+    var R = Math.min(W * 0.155, H * 0.093, 78), cx = W / 2, cy = H - R - Math.max(13, H * 0.02), b = hot ? 1.13 + Math.sin(t * 26) * 0.03 : 1, i, r = R * b;
+    x.save();
+    if (hot) { x.fillStyle = 'rgba(255,226,110,.9)'; x.beginPath(); for (i = 0; i < 32; i++) { var rr = i % 2 ? r * 1.2 : r * 1.52, a = i * 0.19635 + t * 1.6; x[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill(); }
+    x.fillStyle = 'rgba(30,10,16,.72)'; x.beginPath(); x.arc(cx, cy, r * 1.2, 0, 6.3); x.fill();
+    x.lineCap = 'round'; x.lineWidth = r * 0.14; x.strokeStyle = hot ? '#fff6c8' : '#ffc83a'; if (near > 0.01) { x.beginPath(); x.arc(cx, cy, r * 1.08, -1.5708, -1.5708 + 6.2832 * Math.min(1, near)); x.stroke(); }
+    x.fillStyle = hot ? '#d98a00' : '#6e2a2a'; x.beginPath(); x.arc(cx, cy + r * 0.07, r * 0.94, 0, 6.3); x.fill();
+    var q = x.createRadialGradient(cx - r * 0.3, cy - r * 0.4, r * 0.1, cx, cy, r); if (hot) { q.addColorStop(0, '#fffbe0'); q.addColorStop(1, '#ffc21a'); } else { q.addColorStop(0, '#c98278'); q.addColorStop(1, '#8f3f3a'); }
+    x.fillStyle = q; x.beginPath(); x.arc(cx, cy - (hot ? 0 : r * 0.05), r * 0.92, 0, 6.3); x.fill();
+    if (hot) moji(x, label || 'いま!', cx, cy + r * 0.04, r * 0.62, '#d8392b', '#ffffff', r * 0.16); else { x.globalAlpha = 0.9; x.fillStyle = '#000'; x.font = Math.round(r * 0.9) + 'px ' + EMOJI_FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('👆', cx, cy + r * 0.02); x.globalAlpha = 1; }
+    x.restore();
+    if (hot) { x.fillStyle = '#000'; x.font = Math.round(R * 1.15) + 'px ' + EMOJI_FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('👆', cx + R * 0.95, cy + R * 0.62 + Math.sin(t * 20) * 5); }
+  }
   /* 文字に ふちを つけて描く(どの背景でも 読める) */
   function moji(x, s, cx, cy, size, fill, edge, w) { x.font = Math.round(size) + 'px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = w || Math.max(4, size * 0.2); x.strokeStyle = edge || 'rgba(60,20,20,.9)'; x.strokeText(s, cx, cy); x.fillStyle = fill; x.fillText(s, cx, cy); }
   var EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
@@ -126,7 +151,7 @@
       fx: function (x, y, s, color, big) { k._fx.forEach(function (f) { if (f.t > 0.1 && Math.abs(f.x - x) < 0.22 && Math.abs(f.y - y) < 0.09) f.a = Math.min(f.a, 0.16); }); k._fx.push({ x: x, y: y, s: s, c: color || '#ffe08a', a: big ? 1.6 : 1.1, t: 0, big: big || 0 }); if (k._fx.length > 9) k._fx.shift(); },   // 点数の文字が ふわっと出る(x,y は 0〜1)
       flash: function (color, power) { k._flash = { c: color || '220,40,30', a: power || 1 }; },   // 画面が光る(色は 'r,g,b')
       shake: function (power) { k._shake = Math.max(k._shake, power || 1); snd('shake', power || 1); },   // 画面がゆれる
-      oto: oto, moji: moji, FONT: FONT,
+      oto: oto, koe: koe, botan: botan, moji: moji, FONT: FONT,
       buzz: function (ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} },   // ふるえ(Android。iPhone の Safari には 無い)
       stop: function (sec) { k._stop = Math.max(k._stop, sec); },   // 一瞬 止める(当たった時の 手ごたえ)
       ripple: function (x, y, color, big) { k._rp.push({ x: x, y: y, t: 0, c: color || '255,236,190', b: big || 1 }); if (k._rp.length > 6) k._rp.shift(); },   // さわった所の 輪
@@ -164,13 +189,15 @@
   function startScreen() {
     kit.phase = 'ready';
     var intro = ''; try { intro = G.intro ? G.intro(kit) : ''; } catch (e) {}
-    panel((opts.badge ? '<div class="izg-today">' + opts.badge + '</div>' : '') +
+    var say = function () { koe('i_' + D.id, 0.25); };
+    var pn = panel((opts.badge ? '<div class="izg-today">' + opts.badge + '</div>' : '') +
       '<h2>' + (G.title || D.name) + (G.ver ? ' <small style="font-size:13px;opacity:.7">' + G.ver + '</small>' : '') + '</h2>' + intro +
       (opts.best ? '<p>' + (opts.bestLabel || 'これまでの最高') + ': <b>' + opts.best + (D.unit || '点') + '</b></p>' : ''),
-      [['スタート', begin], ['やめる', close, 'izg-no']]);
+      [['▶ スタート', begin], ['やめる', close, 'izg-no']]);
+    var de = pn.querySelector('.izd'); if (de) { de.insertAdjacentHTML('beforeend', '<button class="izd-koe" aria-label="もういちど 聞く">🔊</button>'); de.onclick = say; } say();
   }
   function begin() {
-    panel(null);
+    panel(null); koe('yoi', 0.12);
     kit.t = 0; kit.score = 0; kit._fx = []; kit._rp = []; kit._pt = []; kit._flash = null; kit._shake = 0; kit._stop = 0; kit._shown = 0; kit.yoi = YOI; kit._say = 9; kit.phase = 'play'; kit.seed = opts.seed; oto('yoi');
     kit.combo('');
     snd('start', 0);
@@ -186,7 +213,9 @@
     if (aborted) { close(); return; }
     var extra = ''; try { extra = G.result ? G.result(kit) || '' : ''; } catch (e) {}
     var neg = Math.round(kit.score) < 0 ? '<p style="opacity:.8;font-size:14px">(マイナスは 0' + (D.unit || '点') + 'になります)</p>' : '';   // 上の帯は −949点、おしまいは 0点 で 食いちがって見えた(11-23)
-    var big = panel('<h2>おしまい!</h2><div class="izg-big" data-score="' + score + '"><span>' + score + '</span><small style="font-size:20px">' + (D.unit || '点') + '</small></div>' + neg +
+    var hs = 0; try { hs = G.hoshi ? G.hoshi(kit, score) : 0; } catch (e) {}
+    koe(/新記録/.test(msg) ? 'shinkiroku' : 'owari', 0.9);
+    var big = panel('<h2>おしまい!</h2>' + (hs ? '<div class="izg-hoshi">' + [1, 2, 3].map(function (i) { return '<i class="' + (i <= hs ? 'on' : '') + '" style="animation-delay:' + (0.25 + i * 0.22) + 's">★</i>'; }).join('') + '</div>' : '') + '<div class="izg-big" data-score="' + score + '"><span>' + score + '</span><small style="font-size:20px">' + (D.unit || '点') + '</small></div>' + neg +
       (extra ? '<p>' + extra + '</p>' : '') + (msg ? '<p class="izg-res">' + msg + '</p>' : ''),
       opts.endButtons ? opts.endButtons(score, { again: function () { begin(); }, close: close }) : [['もう一回', function () { opts.best = Math.max(opts.best || 0, score); begin(); }], ['もどる', close, 'izg-no']]);
     countUp(big.querySelector('.izg-big'), score);
@@ -203,7 +232,7 @@
     raf = requestAnimationFrame(loop);
     var now = performance.now(), dt = Math.min(0.25, (now - kit._last) / 1000); kit._last = now;   // 遅いスマホでも 30秒は30秒
     if (document.hidden) return;
-    if (kit.yoi > 0) { kit.yoi -= dt; if (G.idle) G.idle(kit, dt); if (kit.yoi <= 0) { kit.yoi = 0; kit._say = 0; oto('hajime'); kit.buzz(25); kit.shake(0.4); } }   // よーい… はじめ!(この間は 遊びは 進まない)
+    if (kit.yoi > 0) { kit.yoi -= dt; if (G.idle) G.idle(kit, dt); if (kit.yoi <= 0) { kit.yoi = 0; kit._say = 0; oto('hajime'); koe('hajime'); kit.buzz(25); kit.shake(0.4); } }   // よーい… はじめ!(この間は 遊びは 進まない)
     else if (kit._stop > 0) kit._stop -= dt;
     else { kit.t += dt; G.update(kit, dt); }
     if (!kit) return; kit._say += dt;
@@ -281,6 +310,7 @@
   function onKey(e) { if (kit && kit.phase === 'play' && !kit.yoi && G && G.key) G.key(kit, e.key); }
   function close() {
     if (!root) return;
+    try { if (window.OTO) window.OTO.damare(); } catch (e) {}
     cancelAnimationFrame(raf); window.removeEventListener('resize', resize); window.removeEventListener('keydown', onKey);
     if (G && G.stop) { try { G.stop(kit); } catch (e) {} }
     root.remove(); root = cv = g = null; kit = null; G = null; var o = opts; opts = null; D = null;

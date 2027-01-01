@@ -4,9 +4,9 @@
    ゲームを直しただけなら VERSION は そのままでいい(開くたびに、まずネットで最新を取りにいくので)。
    音楽(bgm/)は 重いので 先には 覚えない。1回 鳴った曲から 覚える。
    FILES(覚えるファイル)を変えたときだけ VERSION を 1つ上げる(古い覚えを 一斉に捨てる)。 */
-const VERSION = 'oshogatsu-v2';
+const VERSION = 'oshogatsu-v3';
 const FILES = ['./', 'index.html', 'install.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png',
-  'js/oto.js', 'js/game-kit.js', 'js/taikai.js', 'games/_3d.js', 'games/joya.js', 'games/tako.js', 'games/mochi.js', 'games/karuta.js', 'img/karuta.webp', 'img/byobu.jpg', 'font/rocknroll.woff',
+  'js/oto.js', 'js/game-kit.js', 'js/taikai.js', 'games/_3d.js', 'games/joya.js', 'games/tako.js', 'games/mochi.js', 'games/karuta.js', 'img/karuta.webp', 'img/byobu.jpg', 'font/rocknroll.woff', 'koe/koe.m4a',
   'vendor/three/build/three.module.js', 'vendor/three/build/three.core.js', 'shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg'];
 
 self.addEventListener('install', (e) => {
