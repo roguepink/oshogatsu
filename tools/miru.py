@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     go(''); shot('01_home', True)
     p.click('[data-asobikata]'); p.wait_for_timeout(200); shot('02_asobikata', True)
     go(''); p.click('[data-taikai]'); p.wait_for_timeout(200)
-    p.fill('[data-name="0"]', 'おじいちゃん'); p.fill('[data-name="1"]', 'ひまり'); p.click('[data-fuyasu]'); p.fill('[data-name="2"]', 'はると')
+    p.fill('[data-name="0"]', 'おじいちゃん'); p.fill('[data-name="1"]', 'パパ'); p.click('[data-fuyasu]'); p.fill('[data-name="2"]', 'はると')
     shot('03_setup', True)
     p.click('[data-hajime]'); p.wait_for_timeout(300); shot('04_turn1', True)
     go('&demo=turn'); shot('05_turn_mid', True)

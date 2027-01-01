@@ -386,7 +386,7 @@
 
   /* 確認用: ためしの大会を 入れる(#demo=turn / kekka / final) */
   function demo(kind) {
-    var N = ['おじいちゃん', 'ママ', 'はると', 'ひまり'], P = N.map(function (n, i) { return { name: n, kao: FACE[i], iro: IRO[i] }; });
+    var N = ['おじいちゃん', 'ママ', 'はると', 'パパ'], P = N.map(function (n, i) { return { name: n, kao: FACE[i], iro: IRO[i] }; });
     var t = { id: 'demo', at: Date.now(), players: P, games: ['joya', 'tako', 'mochi'], double: true, scores: { joya: [88, 96, 71, 80], tako: [310, 240, 380, 270], mochi: [420, 260, 515, 330] }, gi: 2, pi: 4, done: false };
     if (kind === 'turn') { t.gi = 1; t.pi = 2; t.scores.tako = [null, 240, 380, null]; t.scores.mochi = []; }
     if (kind === 'kekka') { t.gi = 0; t.scores.tako = []; t.scores.mochi = []; }
