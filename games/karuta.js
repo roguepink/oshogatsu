@@ -181,7 +181,7 @@
   /* ================= 動き ================= */
   function pose(k, dt) {
     st.age += dt; var i, M = o.M, C = S.camera, sN = 0, PI = Math.PI, pg = ground(0.7, -0.9, 0.03), px = pg[0], pz = pg[2];
-    function shade(x, z, s, y) { if (sN >= 14) return; var w = s * Math.max(0.35, 1 + y * 0.12 - y * y * 0.16); M.makeScale(CW * 1.34 * w, 1, CH * 1.3 * w); M.setPosition(x + 0.05, 0.02 + sN * 0.0004, z + 0.07 + y * 0.1); o.shade.setMatrixAt(sN++, M); }
+    function shade(x, z, s, y) { if (sN >= 14) return; var w = s * (1 - y * 0.55); if (w < 0.2) return; M.makeScale(CW * 1.34 * w, 1, CH * 1.3 * w); M.setPosition(x + 0.05, 0.02 + sN * 0.0004, z + 0.07 + y * 0.1); o.shade.setMatrixAt(sN++, M); }
     st.cs.forEach(function (c) {
       var g = o.tb[c.i]; c.t += dt; c.wig += dt; g.visible = true; g.scale.setScalar(c.b); o.qy.setFromAxisAngle(o.Y, c.ry);
       if (c.st === 'deal') {   // 上から 1枚ずつ すとん と 置かれる

@@ -33,9 +33,12 @@
     var t = c.currentTime + (at || 0), o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); if (f2 && f2 !== f) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (att || 0.008)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(out); if (rev) send(g, rev); o.start(t); o.stop(t + dur + 0.05);
+    o.connect(g); g.connect(bus || out); if (rev) send(g, rev); o.start(t); o.stop(t + dur + 0.05);
   }
-  function send(g, v) { var w = ac.createGain(); w.gain.value = v; g.connect(w); w.connect(wet); }
+  /* 音ごとの 大きさ。2027-01-02 に 1つずつ 測って そろえた(音楽より はっきり 前に出る・割れない)。数は tools/oto.py で 測り直せる */
+  var bus = null, BIG = { yoi: 4, hajime: 3, touch: 6, deal: 6, flip: 6, reveal: 5, hint: 5, slap: 4, fly: 7, pile: 7, miss: 3.6, sweep: 6, gold: 1.5, fin: 1.3, hazumi: 4, furi: 12, mochi: 3.4, pick: 4, biri: 3.6, count: 7, tap: 6, back: 5, go: 2.4, next: 2.4, rank: 2.4, drum: 1.6, win: 1.8, taiko: 2.6 };
+  function play(list, name, x, y) { if (!list[name] || !ctx()) return; bus = ac.createGain(); bus.gain.value = BIG[name] || 2; bus.connect(out); try { list[name](x, y); } finally { bus = null; } }
+  function send(g, v) { var w = ac.createGain(); w.gain.value = v * (bus ? bus.gain.value : 1); g.connect(w); w.connect(wet); }
   var nbuf = null;
   function noise(dur, vol, at, f, q, f2, rev) {   // しゃっ・どん の 元(ざらざらした音)
     var c = ctx(); if (!c || !on) return;
@@ -43,7 +46,7 @@
     var t = c.currentTime + (at || 0), s = c.createBufferSource(), g = c.createGain(), fl = c.createBiquadFilter();
     s.buffer = nbuf; fl.type = 'bandpass'; fl.frequency.setValueAtTime(f || 1200, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur); fl.Q.value = q || 0.8;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(fl); fl.connect(g); g.connect(out); if (rev) send(g, rev); s.start(t, Math.random() * 0.4); s.stop(t + dur + 0.05);
+    s.connect(fl); fl.connect(g); g.connect(bus || out); if (rev) send(g, rev); s.start(t, Math.random() * 0.4); s.stop(t + dur + 0.05);
   }
   function bell(pow) {   // 除夜の鐘: 木が当たる「コッ」+ いろいろな高さの音が ずれて うなりながら 長く のびる
     var v = 0.1 + 0.34 * pow, L = 1.2 + 3.2 * pow;
@@ -62,7 +65,6 @@
     drum: function () { for (var i = 0; i < 14; i++) noise(0.05, 0.1 + i * 0.012, i * 0.07, 260, 1.2); },   // 発表の前の ドロロロ
     win: function () { chime([523, 659, 784, 1047], 0.12, 0.26); chime([1047, 1319, 1568], 0.1, 0.16, 'sine'); tone('triangle', 131, 131, 0.9, 0.2, 0.36); noise(0.5, 0.1, 0.4, 5000, 0.6); },   // 優勝
     taiko: function () { don(1); },       // どん
-    hazumi: function () { tone('triangle', 520, 780, 0.06, 0.12); noise(0.02, 0.08, 0, 2600, 1.5); }   // 軽く さわった
   };
   function don(v, at) { at = at || 0; tone('sine', 170, 62, 0.34, 0.5 * v, at, 0.004, 0.4); tone('triangle', 340, 128, 0.16, 0.3 * v, at, 0.003); noise(0.05, 0.34 * v, at, 420, 0.9); noise(0.018, 0.2 * v, at, 2400, 0.8); }   // 和太鼓
   function chon(v, at) { at = at || 0; tone('square', 1650, 1560, 0.045, 0.09 * v, at, 0.001, 0.9); tone('triangle', 2480, 2380, 0.07, 0.22 * v, at, 0.001, 0.9); noise(0.02, 0.24 * v, at, 3600, 1.4); }   // 拍子木(チョン)
@@ -71,6 +73,7 @@
   function note(i) { return SCALE[Math.max(0, Math.min(SCALE.length - 1, i))]; }
   function koto(f, v, at, L) { tone('triangle', f * 1.012, f, L || 0.5, v, at || 0, 0.002, 0.6); tone('sine', f * 2, f * 2, (L || 0.5) * 0.5, v * 0.35, at || 0, 0.002, 0.6); tone('sawtooth', f * 3, f * 3, 0.03, v * 0.18, at || 0, 0.001); }
   var FX = {
+    hazumi: function () { tone('triangle', 520, 780, 0.06, 0.12); noise(0.02, 0.08, 0, 2600, 1.5); },   // 札が ぴょん
     yoi: function () { chon(0.8); chon(0.5, 0.42); chon(0.35, 0.62); },                       // よーい
     hajime: function () { don(1.1); chon(1, 0.0); koto(784, 0.14, 0.02); koto(1046, 0.14, 0.08); },   // はじめ!
     touch: function () { noise(0.016, 0.1, 0, 2200, 1.2); tone('sine', 420, 300, 0.035, 0.09, 0, 0.001); },   // 指が ふれた
@@ -128,9 +131,9 @@
   window.OTO = {
     get on() { return on; },
     set: function (v) { on = !!v; try { localStorage.setItem('oshogatsu-oto', on ? '1' : '0'); } catch (e) {} if (on) { ctx(); UI.tap(); if (want) bgm(want); } else halt(0.2); },
-    fx: function (name, x, y) { try { if (on && FX[name] && ctx()) FX[name](x, y); } catch (e) {} },
+    fx: function (name, x, y) { try { if (on) play(FX, name, x, y); } catch (e) {} },
     bgm: function (name) { try { bgm(name); } catch (e) {} }, duck: function (v, s) { duck(v, s); }, get now() { return now; },
-    ui: function (name) { try { if (UI[name]) UI[name](); } catch (e) {} },
+    ui: function (name) { try { if (on) play(UI, name); } catch (e) {} },
     game: function (id, what, n) {
       try {
         if (what === 'start') return;

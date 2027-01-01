@@ -35,6 +35,7 @@ with sync_playwright() as pw:
                 p.wait_for_timeout(120 if cx == 0.5 else 300); continue
             x = 390 * (cx + 0.25 * ((n % 5) - 2) / 2); y = 844 * (0.45 + 0.08 * (n % 3))
             p.mouse.move(x, y); p.mouse.down(); p.mouse.move(x + 6, y - 6); p.mouse.up(); n += 1; p.wait_for_timeout(430)
+        p.wait_for_timeout(1700)   # 点が 0から 数え上がるので、止まってから 読む
         big = p.inner_text('#izg .izg-big'); res = p.inner_text('#izg .izg-panel')
         p.screenshot(path=os.path.join(out, tag + '_end.png'))
         btn = p.inner_text('#izg .izg-btns'); p.click('#izg .izg-go'); p.wait_for_timeout(500)

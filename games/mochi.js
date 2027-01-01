@@ -59,7 +59,7 @@
     st.n++; st.jig = 0; var sp = S.proj({ x: st.x, y: y + 0.1, z: st.z }, k), sx0 = sp[0] / k.W, sy0 = sp[1] / k.H;
     k.spark(sx0, sy0 + 0.02, 8, { kind: 'dot', colors: ['#ffffff', '#fff2dc'], speed: 170, size: 5, life: 0.45, grav: 120 });   // 粉が ぱふっ
     if (d < PERFECT) {
-      st.combo++; st.perf++; st.best = Math.max(st.best, st.combo); r = st.r; k.oto('mochi', st.combo); k.stop(0.05); k.buzz(st.combo >= 3 ? [20, 20, 40] : 22); k.shake(0.25); k.ripple(sx0, sy0, '255,224,120', 1.6 + Math.min(1.4, st.combo * 0.2)); k.spark(sx0, sy0, 10 + Math.min(16, st.combo * 3), { speed: 250 + st.combo * 14, size: 7 }); var p = 5 * Math.min(4, st.combo); k.add(10 + p); if (st.combo % 3 === 0 && r < 1) { r = Math.min(1, r + 0.16); k.fx(0.5, 0.46, 'おもちが ふくらんだ!', '#ffd0dc'); }
+      st.combo++; st.perf++; st.best = Math.max(st.best, st.combo); r = st.r; k.oto('mochi', st.combo); k.stop(0.05); k.buzz(st.combo >= 3 ? [20, 20, 40] : 22); k.shake(0.25); k.ripple(sx0, sy0, '255,224,120', 1.6 + Math.min(1.4, st.combo * 0.2)); k.spark(sx0, sy0, 10 + Math.min(16, st.combo * 3), { speed: 250 + st.combo * 14, size: 7 }); var p = 5 * Math.min(4, st.combo); k.add(10 + p); if (st.combo % 3 === 0 && r < 1) { r = Math.min(1, r + 0.16); k.fx(0.5, 0.285, 'おもちが ふくらんだ!', '#ffd0dc'); }
       put(t.x, t.z, r); k.fx(0.5, 0.36, 'ぴったり!' + (st.combo > 1 ? ' ×' + st.combo : ''), '#ffe05a', 1); k.fx(0.5, 0.42, '+' + (10 + p), '#ffffff'); st.ringT = 0; o.ring.position.set(t.x, y + 0.08, t.z); o.ringR = r; if (st.combo >= 3) k.flash('255,220,110', 0.7);
     } else {
       st.combo = 0; k.oto('mochi', 0); k.buzz(12); k.add(10); put(t.x + dx / 2, t.z + dz / 2, r); k.fx(0.5, 0.42, '+10', '#ffe9b0');
