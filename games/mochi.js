@@ -98,10 +98,10 @@
 
   window.IZGAME.register({
     id: 'mochi', title: '🍡 鏡もちタワー', sec: SEC,
-    maxScore: function () { return 9999; },
+    maxScore: function () { var s = GOAL * 10 + 50; for (var i = 1; i <= GOAL; i++) s += 5 * Math.min(4, i); return s; },
     intro: function () {
       return '<style>.izm{background:linear-gradient(#2a2f6e,#e58a5e)!important}.izm u{position:absolute;left:50%;width:120px;height:34px;margin-left:-60px;border-radius:50%/60%;background:linear-gradient(#fff,#e9dcd6);box-shadow:0 3px 0 #b7a6b4}.izm .d{position:absolute;left:50%;top:132px;width:150px;height:12px;margin-left:-75px;background:#e0b27a;border-radius:4px;box-shadow:0 5px 0 #b57f48}.izm .n{top:22px;animation:izmn 2.8s infinite}@keyframes izmn{0%{transform:translateX(-120px)}44%,52%{transform:none}62%,92%{transform:translateY(25px)}97%{transform:translateY(25px);opacity:1}100%{transform:translateY(25px);opacity:0}}.izm .t{position:absolute;left:50%;bottom:6px;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:#8f3f3a;box-shadow:0 4px 0 #5a2420,0 0 0 5px rgba(20,8,16,.6);animation:izmt 2.8s infinite}@keyframes izmt{0%,40%{background:#8f3f3a}44%,60%{background:#ffd23f;box-shadow:0 2px 0 #d98a00,0 0 0 6px #fff3b0,0 0 24px 9px #ffd23f;transform:scale(1.12)}68%,100%{background:#8f3f3a}}.izm .izd-y{top:80%}</style>' +
-        '<div class="izd izm"><span class="d"></span><u style="top:102px"></u><u style="top:75px"></u><u class="n"></u><span class="t"></span><span class="izd-y">👆</span><span class="izd-o" style="left:10px;top:60px;font-size:24px;color:#ffe27a">ぴったり!</span></div><p class="izd-t">ひかったら タッチ!</p><p class="izd-s">15だん つんだら かんせい!</p>';
+        '<div class="izd izm"><span class="d"></span><u style="top:102px"></u><u style="top:75px"></u><u class="n"></u><span class="t"></span><span class="izd-y">👆</span><span class="izd-o" style="left:50%;margin-left:-58px;top:12px;font-size:26px;color:#ffe27a">ぴったり!</span></div><p class="izd-t">ひかったら タッチ!</p><p class="izd-s">15だん つんだら かんせい!</p>';
     },
     hoshi: function () { return st.n >= GOAL && st.life === LIFE ? 3 : st.n >= 8 ? 2 : 1; },
     init: function (k) { build(k); pose(0); },

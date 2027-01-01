@@ -19,6 +19,7 @@
     { "src": "shots/1.jpg", "sizes": "540x1168", "type": "image/jpeg", "form_factor": "narrow" },
     { "src": "shots/2.jpg", "sizes": "540x1168", "type": "image/jpeg", "form_factor": "narrow" },
     { "src": "shots/3.jpg", "sizes": "540x1168", "type": "image/jpeg", "form_factor": "narrow" },
-    { "src": "shots/4.jpg", "sizes": "540x1168", "type": "image/jpeg", "form_factor": "narrow" }
+    { "src": "shots/4.jpg", "sizes": "540x1168", "type": "image/jpeg", "form_factor": "narrow" },
+    { "src": "shots/5.jpg", "sizes": "540x1168", "type": "image/jpeg", "form_factor": "narrow" }
   ]
 }

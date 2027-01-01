@@ -147,7 +147,7 @@
     if (st.lock > 0) return;
     var q = scr(c), x = q[0] / k.W, y = q[1] / k.H;
     if (c.id !== st.ans) {   // お手つき
-      c.wig = 0; st.miss++; st.missNow++; st.streak = 0; st.lock = 0.3; k.add(MISS); k.fx(x, y - 0.03, 'あれれ? ' + MISS, '#ffd0c8', 1); k.koe('miss'); k.flash('220,40,30', 0.55); k.shake(0.5); k.oto('miss'); k.buzz([30, 40, 30]); k.combo((st.n + 1) + ' / ' + ALL); return;
+      c.wig = 0; st.miss++; st.missNow++; st.streak = 0; st.lock = 0.3; if (k.score >= -MISS) k.add(MISS); k.fx(x, y - 0.03, 'あれれ?', '#ffd0c8', 1); k.koe('miss'); k.flash('220,40,30', 0.55); k.shake(0.5); k.oto('miss'); k.buzz([30, 40, 30]); k.combo((st.n + 1) + ' / ' + ALL); return;
     }
     var t = st.t, pt = point(t), tier = t < 1.05 ? 3 : t < 1.9 ? 2 : t < 3.4 ? 1 : 0; st.streak++; st.best = Math.max(st.best, st.streak); var bo = Math.min(20, (st.streak - 1) * 2), sum = (pt + bo) * (st.gold ? 2 : 1); st.times.push(t); st.n++; st.i++;
     k.add(sum); c.st = 'take'; c.t = 0; c.y = 0.02; c.sx = c.x; c.sz = c.z; c.no = st.n - 1; st.got.push(c); st.tk = c;

@@ -19,7 +19,7 @@
   var IRO = ['#ffd5cf', '#cfeedd', '#ffe3b8', '#d3e4fb', '#ffd6ea', '#e6dbfb', '#fff0a8', '#cdeff0'];
   var GAMES = [
     { id: 'joya', name: '除夜の鐘', how: 'ボタンが ひかったら タッチ!', unit: '点', meijin: '鐘つき名人', mijika: '鐘' },
-    { id: 'tako', name: '初夢だこ', how: 'ゆびで たこを うごかして あつめよう!', unit: '点', meijin: 'たこあげ名人', mijika: 'たこ' },
+    { id: 'tako', name: '初夢だこ', how: 'たこを うごかして あつめよう!', unit: '点', meijin: 'たこあげ名人', mijika: 'たこ' },
     { id: 'mochi', name: '鏡もちタワー', how: 'ボタンが ひかったら おとして つもう!', unit: '点', meijin: 'もちつみ名人', mijika: 'もち' },
     { id: 'karuta', name: 'かるた早取り', how: 'おなじ えを タッチ!', unit: '点', meijin: 'かるた名人', mijika: 'かるた' }
   ];
@@ -247,7 +247,7 @@
     var rows = app.querySelectorAll('.jun.kakushi'), n = rows.length, k = 0;
     function reveal() {   // 下の順位から 1つずつ 出す
       if (k >= n) { var a = document.getElementById('ato'); if (a) a.style.visibility = ''; return; }
-      var row = rows[n - 1 - k]; row.classList.remove('kakushi'); row.classList.add('deru'); oto(k === n - 1 ? 'go' : 'rank'); k++; later(reveal, k === n - 1 ? 750 : 420);
+      var row = rows[n - 1 - k]; row.classList.remove('kakushi'); row.classList.add('deru'); oto(k === n - 1 ? 'go' : 'rank'); k++; later(reveal, k === n - 1 ? 750 : 340);
     }
     koe('kekka', 0.1); later(reveal, 350);
     on('[data-back]', function () { oto('back'); home(); });
@@ -271,7 +271,7 @@
     var M = meijinOf(t);
     show('final', topBar('‹ ホーム') + '<h2 class="midashi">🎍 表彰式 🎍</h2>' +
       '<div class="yusho" id="yusho" style="visibility:hidden"><div class="kan">👑</div><p>' + (win.length > 1 ? '同点 優勝!' : '優勝') + '</p><h2>' + win.map(function (p) { return esc(p.kao + ' ' + p.name); }).join('<br>') + '</h2><p>おめでとう!</p></div>' +
-      '<div class="card">' + idx.map(function (i) { return '<div class="jun kakushi' + (r[i] === 1 ? ' ichi' : '') + '"><span class="i' + (medal(r[i]) ? ' m' : '') + '">' + (medal(r[i]) || r[i] + '位') + '</span><span class="n">' + esc(t.players[i].kao + ' ' + t.players[i].name) + '<small>' + t.games.map(function (g) { return gdef(g).mijika + ' ' + t.scores[g][i]; }).join(' ・ ') + '</small></span><span class="s">🧧<b>' + T[i] + '</b></span></div>'; }).join('') + '</div>' +
+      '<div class="card">' + idx.map(function (i) { return '<div class="jun kakushi' + (r[i] === 1 ? ' ichi' : '') + '"><span class="i' + (medal(r[i]) ? ' m' : '') + '">' + (medal(r[i]) || r[i] + '位') + '</span><span class="n">' + esc(t.players[i].kao + ' ' + t.players[i].name) + '<small>' + t.games.map(function (g) { return '<span style="white-space:nowrap">' + gdef(g).mijika + ' ' + t.scores[g][i] + '</span>'; }).join(' ・ ') + '</small></span><span class="s">🧧<b>' + T[i] + '</b></span></div>'; }).join('') + '</div>' +
       '<div id="ato" style="visibility:hidden"><div class="card"><h2>ゲームごとの 名人</h2><div class="meijin">' + M.map(function (m) { return '<div>' + ICON[m.g.id] + '<span><b>' + m.g.meijin + '</b> ' + esc(m.who.join('・')) + '(' + m.score + m.g.unit + ')</span></div>'; }).join('') + '</div></div>' +
       '<button class="btn kin" data-okuru>📤 結果を 送る・のこす</button>' +
       '<button class="btn" data-mou>🔁 同じメンバーで もう一度</button>' +
@@ -396,7 +396,7 @@
   /* 確認用: ためしの大会を 入れる(#demo=turn / kekka / final) */
   function demo(kind) {
     var N = ['おじいちゃん', 'ママ', 'はると', 'パパ'], P = N.map(function (n, i) { return { name: n, kao: FACE[i], iro: IRO[i] }; });
-    var t = { id: 'demo', at: Date.now(), players: P, games: ['joya', 'tako', 'mochi', 'karuta'], double: true, scores: { joya: [88, 96, 71, 80], tako: [310, 240, 380, 270], mochi: [420, 260, 515, 330], karuta: [905, 1180, 1324, 1042] }, gi: 3, pi: 4, done: false };
+    var t = { id: 'demo', at: Date.now(), players: P, games: ['joya', 'tako', 'mochi', 'karuta'], double: true, scores: { joya: [88, 96, 71, 80], tako: [310, 240, 380, 270], mochi: [340, 260, 395, 330], karuta: [905, 1180, 1324, 1042] }, gi: 3, pi: 4, done: false };
     if (kind === 'turn') { t.gi = 1; t.pi = 2; t.scores.tako = [null, 240, 380, null]; t.scores.mochi = []; t.scores.karuta = []; }
     if (kind === 'kekka') { t.gi = 0; t.scores.tako = []; t.scores.mochi = []; t.scores.karuta = []; }
     DB.taikai = t; if (kind === 'turn') turn(); else if (kind === 'kekka') kekka(); else final(kind === 'final2');

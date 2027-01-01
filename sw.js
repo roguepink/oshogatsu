@@ -7,7 +7,7 @@
 const VERSION = 'oshogatsu-v3';
 const FILES = ['./', 'index.html', 'install.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png',
   'js/oto.js', 'js/game-kit.js', 'js/taikai.js', 'games/_3d.js', 'games/joya.js', 'games/tako.js', 'games/mochi.js', 'games/karuta.js', 'img/karuta.webp', 'img/byobu.jpg', 'font/rocknroll.woff', 'koe/koe.m4a',
-  'vendor/three/build/three.module.js', 'vendor/three/build/three.core.js', 'shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg'];
+  'vendor/three/build/three.module.js', 'vendor/three/build/three.core.js', 'shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg', 'shots/5.jpg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
