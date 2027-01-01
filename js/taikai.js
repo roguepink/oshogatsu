@@ -99,7 +99,7 @@
   function sakiyomi() {
     if (yomi || !window.IZGAME) return; yomi = true;
     setTimeout(function () {
-      window.IZGAME.load('joya').then(function () { window.IZGAME.load('tako'); window.IZGAME.load('mochi'); window.IZGAME.load('karuta'); ['img/karuta.webp', 'img/byobu.jpg'].forEach(function (u) { new Image().src = u; }); }, function (e) {
+      window.IZGAME.load('joya').then(function () { window.IZGAME.load('tako'); window.IZGAME.load('mochi'); window.IZGAME.load('karuta'); ['img/karuta.webp', 'img/byobu.webp'].forEach(function (u) { new Image().src = u; }); }, function (e) {
         if (navigator.onLine === false && !(e && e.no3d)) { yomi = false; return; }   // 電波がないだけ → あとで もう一度
         no3d = true; if (scr === 'home') home();
       });

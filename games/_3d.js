@@ -12,7 +12,7 @@
   function ready() {
     if (T) return Promise.resolve(T);
     if (window.IZ3D && window.IZ3D.THREE) { T = window.IZ3D.THREE; return Promise.resolve(T); }
-    return wait || (wait = import('../vendor/three/build/three.module.js').then(function (m) { T = m; return T; }, function (e) { wait = null; throw navigator.onLine === false ? e : no3d(); }));
+    return wait || (wait = import('../vendor/three/build/three.module.min.js').then(function (m) { T = m; return T; }, function (e) { wait = null; throw navigator.onLine === false ? e : no3d(); }));
   }
   function no3d() { var e = new Error('3D が使えない'); e.no3d = true; return e; }
 
@@ -51,7 +51,7 @@
     try { R = new T.WebGLRenderer({ canvas: c, antialias: true, powerPreference: 'high-performance' }); } catch (e) { throw no3d(); }
     k.root.insertBefore(c, k.canvas);
     c.addEventListener('webglcontextlost', function (e) { e.preventDefault(); });
-    var S = { T: T, scene: new T.Scene(), camera: new T.PerspectiveCamera(fov || 45, 1, 0.1, 400), renderer: R, aspect: 1 }, pr = Math.min(window.devicePixelRatio || 1, 2), slow = 0, last = 0, v = new T.Vector3();
+    var S = { T: T, scene: new T.Scene(), camera: new T.PerspectiveCamera(fov || 45, 1, 0.1, 400), renderer: R, aspect: 1 }, yowai = (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 3, pr = Math.min(window.devicePixelRatio || 1, yowai ? 1.5 : 2), slow = 0, last = 0, av = 16, av0 = 0, kimari = false, v = new T.Vector3();
     R.setPixelRatio(pr);
     /* 空(上・まん中・下の3色)。画面いっぱいに 先に塗る */
     var sm = new T.ShaderMaterial({ depthTest: false, depthWrite: false, fog: false, uniforms: { a: { value: new T.Color() }, b: { value: new T.Color() }, d: { value: new T.Color() }, m: { value: 0.45 } },
@@ -67,8 +67,12 @@
     S.proj = function (p, k) { v.set(p.x, p.y, p.z).project(S.camera); return [(v.x * 0.5 + 0.5) * k.W, (0.5 - v.y * 0.5) * k.H]; };
     S.render = function () {
       var n = performance.now(), d = n - last; last = n;
-      if (d > 26 && d < 200) slow++; else if (slow > 0) slow -= 0.5;   // 重いスマホでは 自分で 粗くする
-      if (slow > 40 && pr > 1) { pr = Math.max(1, pr - 0.5); slow = 0; R.setPixelRatio(pr); }
+      if (d < 200) av += (d - av) * 0.06; if (d > 24 && d < 200) slow++; else if (slow > 0) slow -= 0.5;   // 重いスマホでは 自分で 粗くする
+      if (slow > 24 && !kimari) {
+        if (pr > 1) { av0 = av0 || av; pr = Math.max(1, pr - 0.5); R.setPixelRatio(pr); }
+        else { kimari = true; if (av0 && av > av0 * 0.88) { pr = Math.min(window.devicePixelRatio || 1, 1.5); R.setPixelRatio(pr); } }   // 粗くしても 速くならない(省エネモードなど)なら、ぼやけたままに しない
+        slow = 0;
+      }
       R.render(S.scene, S.camera);
     };
     S.stop = function () {

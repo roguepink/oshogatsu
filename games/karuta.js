@@ -47,7 +47,7 @@
     var mt = G.tex(512, 1024, function (x, w, h) { x.fillStyle = '#c42a20'; x.fillRect(0, 0, w, h); for (var q = 0; q < 2600; q++) { x.fillStyle = q % 2 ? 'rgba(255,120,90,.10)' : 'rgba(90,0,0,.12)'; x.fillRect(Math.random() * w, Math.random() * h, 2, 5); } x.strokeStyle = '#eab84a'; x.lineWidth = 9; x.strokeRect(20, 20, w - 40, h - 40); x.lineWidth = 2.5; x.strokeRect(34, 34, w - 68, h - 68); });
     var rug = new T.Mesh(new T.PlaneGeometry(4.5, 9), new T.MeshLambertMaterial({ map: mt })); rug.rotation.x = -PI / 2; rug.position.set(0, 0.012, 2.35); sc.add(rug);
     /* 金びょうぶ(6枚おり)。絵は1枚・形だけ 折る */
-    var by = image('img/byobu.jpg'), bw = 6.9, bh = bw * 0.4286, N = 6, pw = bw / N, pos = [], uv = [], nor = [], ang = 0.34;
+    var by = image('img/byobu.webp'), bw = 6.9, bh = bw * 0.4286, N = 6, pw = bw / N, pos = [], uv = [], nor = [], ang = 0.34;
     for (i = 0; i < N; i++) { var x0 = -bw / 2 + i * pw, x1 = x0 + pw, z0 = i % 2 ? 0 : -pw * ang, z1 = i % 2 ? -pw * ang : 0, nx = (i % 2 ? 1 : -1) * ang, nl = Math.hypot(nx, 1); [[x0, 0, z0, i / N, 0], [x1, 0, z1, (i + 1) / N, 0], [x1, bh, z1, (i + 1) / N, 1], [x0, 0, z0, i / N, 0], [x1, bh, z1, (i + 1) / N, 1], [x0, bh, z0, i / N, 1]].forEach(function (p) { pos.push(p[0], p[1], p[2]); uv.push(p[3], p[4]); nor.push(nx / nl, 0, 1 / nl); }); }
     var bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); bg.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); bg.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
     var bm = new T.Mesh(bg, new T.MeshLambertMaterial({ map: by, emissive: '#4a3410', emissiveMap: by })); bm.position.set(0, 0.1, -3.95); sc.add(bm); o.byobu = bm;
