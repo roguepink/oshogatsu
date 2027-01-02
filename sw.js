@@ -5,9 +5,9 @@
    音楽(bgm/)は 重いので 先には 覚えない。1回 鳴った曲から 覚える。
    紹介の写真と 大きいアイコンは 遊ぶのに いらないので 先には 覚えない(2027-01-02 軽くするため)。
    FILES(覚えるファイル)を変えたときだけ VERSION を 1つ上げる(古い覚えを 一斉に捨てる)。 */
-const VERSION = 'oshogatsu-v4';
+const VERSION = 'oshogatsu-v5';
 const FILES = ['./', 'index.html', 'install.js', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png',
-  'js/oto.js', 'js/game-kit.js', 'js/taikai.js', 'games/_3d.js', 'games/joya.js', 'games/tako.js', 'games/mochi.js', 'games/karuta.js', 'img/karuta.webp', 'img/byobu.webp', 'font/rocknroll.woff', 'koe/koe.m4a',
+  'js/oto.js', 'js/game-kit.js', 'js/taikai.js', 'games/_3d.js', 'games/joya.js', 'games/tako.js', 'games/mochi.js', 'games/karuta.js', 'img/karuta.webp', 'img/byobu.webp', 'font/rocknroll.woff', 'koe/koe2.m4a',
   'vendor/three/build/three.module.min.js', 'vendor/three/build/three.core.min.js'];
 
 self.addEventListener('install', (e) => {

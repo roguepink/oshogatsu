@@ -18,10 +18,12 @@
   var COLS = [2, 3, 3], BIG = [1.34, 1, 1];   // 1回戦は 2列で 大きな札(はじめての人に やさしく)
   var st = null, S = null, o = null, T = null;
 
-  function plan(seed) {
+  /* mae: 前の回に 出た札。出なかった札を かならず 入れる(22種類から 15枚なので、ただ まぜるだけだと 10枚くらい 同じになる → 8枚まで 減る) */
+  function plan(seed, mae) {
     var r = window.IZGAME._rngOf('karuta:' + seed), i, j, L = [], out = [];
     function shuf(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
     for (i = 0; i < CARDS.length; i++) if (!YASUMI[i]) L.push(i); shuf(L);
+    if (mae && mae.length) { L = L.filter(function (c) { return mae.indexOf(c) < 0; }).concat(L.filter(function (c) { return mae.indexOf(c) >= 0; })); L = shuf(L.slice(0, ALL)).concat(L.slice(ALL)); if (L[0] === mae[0]) { L[0] = L[7]; L[7] = mae[0]; } }
     WAVES.forEach(function (n, w) {
       var ans = [], cs = [], kana = {};
       for (i = 0; i < L.length && ans.length < TAKE; i++) { var c = CARDS[L[i]][0]; if (w === 0 && kana[c]) continue; kana[c] = 1; ans.push(L[i]); L.splice(i--, 1); }   // 1回戦は 頭の文字が かぶらない(やさしい)
@@ -121,7 +123,8 @@
     for (var i = 0; i < 12; i++) { var g = o.tb[i]; g.visible = false; if (i >= n) continue; var tl = W.tilt[i], b = BIG[w], c = { i: i, b: b, row: Math.floor(i / COLS[w]), id: W.cards[i], x: (i % COLS[w] - (COLS[w] - 1) / 2) * GX * b + tl[1], z: Z0 + (Math.floor(i / COLS[w]) + 0.5) * GZ * b + tl[2], ry: tl[0], y: 0, vy: 0, rx: 0, imp: -1, iv: 0, s: 1, wig: 9, t: now ? 9 : -i * 0.07 - 0.12, on: !!now, st: 'deal' }; if (now) c.st = 'on'; g.userData.f.geometry = o.faceG[c.id]; st.cs.push(c); }
   }
   function reset(seed) {
-    st = { L: plan(seed), w: 0, i: 0, n: 0, ph: 'idle', t: 0, age: 0, ans: -1, tap: 0, times: [], miss: 0, missNow: 0, streak: 0, best: 0, flip: 9, fl: null, gold: false, got: [] };
+    var mae = null; try { mae = JSON.parse(localStorage.getItem('oshogatsu-karuta-mae') || 'null'); } catch (e) {} if (!Array.isArray(mae)) mae = null;
+    st = { L: plan(seed, mae), w: 0, i: 0, n: 0, ph: 'idle', t: 0, age: 0, ans: -1, tap: 0, times: [], miss: 0, missNow: 0, streak: 0, best: 0, flip: 9, fl: null, gold: false, got: [] };
     o.pile.forEach(function (g) { g.visible = false; }); o.glow.material.opacity = 0; o.hint.material.opacity = 0; o.rings.forEach(function (m) { m.visible = false; }); lay(0, true); yomi('よみふだ', 'msg');
   }
   function go(ph) { st.ph = ph; st.t = 0; }
@@ -231,7 +234,7 @@
     hoshi: function () { var n = st.times.length || 1, a = st.times.reduce(function (x, y) { return x + y; }, 0) / n; return a < 2 && st.miss < 4 ? 3 : a < 3.5 ? 2 : 1; },
     init: function (k) { build(k); reset('0'); pose(k, 0); try { document.fonts.load('40px OsG', 'よみふだ').then(function () { if (S && st && st.ph === 'idle') { yomi('よみふだ', 'msg'); redraw(); } }, function () {}); } catch (e) {} },
     resize: function (k) { if (S) { S.resize(k); pose(k, 0); } },
-    start: function (k, seed) { reset(seed); st.cs.forEach(function (c) { c.st = 'gone'; o.tb[c.i].visible = false; }); st.cs = []; go('wait'); yomi('1かいせん', 'msg'); k.combo('1 / ' + ALL); pose(k, 0); if (window.__izgDebug) { window.__izgDebug.karuta = st; st.at = function (id) { var c = card(id == null ? st.ans : id), q = scr(c); return [q[0] / k.W, q[1] / k.H]; }; } },
+    start: function (k, seed) { reset(seed); try { localStorage.setItem('oshogatsu-karuta-mae', JSON.stringify([].concat.apply([], st.L.map(function (w) { return w.ans; })))); } catch (e) {} st.cs.forEach(function (c) { c.st = 'gone'; o.tb[c.i].visible = false; }); st.cs = []; go('wait'); yomi('1かいせん', 'msg'); k.combo('1 / ' + ALL); pose(k, 0); if (window.__izgDebug) { window.__izgDebug.karuta = st; st.at = function (id) { var c = card(id == null ? st.ans : id), q = scr(c); return [q[0] / k.W, q[1] / k.H]; }; } },
     idle: function (k, dt) { if (st.ph === 'wait' && k.yoi < 1.0) deal(k); st.t += dt; pose(k, dt); camera(dt); },   // 「よーい…」の間に 札が 配られる
     update: function (k, dt) { if (!o.ready && st.ph === 'deal' && o.hold < 6) { o.hold += dt; return; } step(k, dt); if (k.phase !== 'play') return; pose(k, dt); camera(dt); },
     draw: function (k, g, W, H) {
